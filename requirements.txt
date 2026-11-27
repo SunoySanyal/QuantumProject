@@ -1,0 +1,23 @@
+# Core numerics & graphs
+numpy>=1.26
+scipy>=1.11
+networkx>=3.2
+pandas>=2.1
+
+# Optimisation (LP/IP: Gurobi as in the paper, HiGHS as open-source fallback; SDP for Goemans-Williamson)
+gurobipy>=11.0
+highspy>=1.7
+cvxpy>=1.4
+
+# Quantum
+qiskit>=1.2
+qiskit-aer>=0.15
+qiskit-ibm-runtime>=0.30
+
+# Plotting & notebooks
+matplotlib>=3.8
+jupyter
+
+# Testing / tooling
+pytest>=8.0
+ruff
