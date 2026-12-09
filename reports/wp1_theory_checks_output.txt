@@ -1,0 +1,12 @@
+[C1] Lemma 5.1 vs statevector: 30 graphs x 5 points, max |diff| = 7.11e-15
+[C2] ring C8 (d=2)    F(pred)=1.400000  grid max=1.400000  pred >= grid: True
+[C2] cube Q3 (d=3)    F(pred)=1.616581  grid max=1.616580  pred >= grid: True
+[C2] Petersen (d=3)   F(pred)=2.370726  grid max=2.370726  pred >= grid: True
+[C2] K_{4,4} (d=4)    F(pred)=-0.281347  grid max=-0.281347  pred >= grid: True
+[C2] Q4 (d=4)         F(pred)=5.037307  grid max=5.037307  pred >= grid: True
+[S3] QUBO value = -W/2 + C on 50 random 3-variable QUBOs: max |diff| = 1.89e-15
+     -> maximising the QUBO means MINIMISING the cut W (see ambiguity A12).
+[S4] shrinking (16)/(17) + offset on 40 graphs x 2 signs: max |diff| = 1.78e-15
+     offset = 0 for sigma=+1, sum_{t in N(u)} w_ut for sigma=-1 (see ambiguity A13).
+[T1.2] sparse cycle LP vs dense K_n triangle LP on 33 graphs: max |diff| = 1.78e-15  (3 with LP > MaxCut, i.e. relaxation not tight)
+All WP1 checks passed.

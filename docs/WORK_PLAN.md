@@ -291,6 +291,10 @@ The calendar assumes a two-week winter break (W4–W5 at half capacity). Shift a
 
 ## 6. Ambiguity log (to resolve in WP1)
 
+> **Status (WP1 done):** the up-to-date log, with A12–A20 added and A3/A5 resolved, is in
+> [THEORY_NOTES.md §10](THEORY_NOTES.md#10-ambiguity-log-resolutions). That file also maps this
+> plan's equation numbers to the paper's actual numbering (§11).
+
 Known gaps or inconsistencies in the paper, each with a proposed resolution:
 
 | # | Issue | Proposed resolution |

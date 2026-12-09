@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qshrink"
+dynamic = ["version"]
+description = "Reproduction of LP-based graph shrinking + depth-1 QAOA for weighted MaxCut / QUBO (arXiv:2302.05493)"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "networkx>=3.2",
+    "pandas>=2.1",
+    "highspy>=1.7",
+    "cvxpy>=1.4",
+    "qiskit>=1.2",
+    "qiskit-aer>=0.15",
+]
+
+[project.optional-dependencies]
+gurobi = ["gurobipy>=11.0"]
+hardware = ["qiskit-ibm-runtime>=0.30"]
+dev = ["pytest>=8.0", "ruff", "matplotlib>=3.8", "jupyter"]
+
+[tool.setuptools.dynamic]
+version = { attr = "qshrink.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "gurobi: needs a working gurobipy licence (size-limited pip licence is enough for smoke tests)",
+    "hardware: talks to real IBM Quantum hardware (never run by default)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]

@@ -54,7 +54,12 @@ python -m venv .venv
 ```bash
 # Windows: .venv\Scripts\activate    |    Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+pip install -e .
+pytest
 ```
+
+`requirements-lock.txt` pins the exact versions of a known-good environment. Project conventions
+(result-file format, script naming, figures) are in [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
 
 Extra requirements:
 
@@ -62,14 +67,14 @@ Extra requirements:
   at gurobi.com. The open-source solver HiGHS (`highspy`) is planned as a fallback.
 - **IBM Quantum**: hardware runs need an IBM Quantum account. Store the token locally with
   `QiskitRuntimeService.save_account(...)`. **Never commit tokens**; `.gitignore` excludes the
-  usual credential files.
+  usual credential files. `python scripts/check_ibm_access.py` lists the backends you can use.
 
 ## Status
 
 | Work package | Status |
 |---|---|
-| WP0 Setup & infrastructure | in progress |
-| WP1 Theory & paper study | not started |
+| WP0 Setup & infrastructure | done except Gurobi licence renewal and IBM account (manual) |
+| WP1 Theory & paper study | done ([docs/THEORY_NOTES.md](docs/THEORY_NOTES.md)) |
 | WP2 Instances & data | not started |
 | WP3 Classical core (LP, shrinking, exact, GW) | not started |
 | WP4 Quantum core (analytic QAOA, circuits, hardware) | not started |
