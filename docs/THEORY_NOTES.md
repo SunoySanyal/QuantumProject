@@ -211,7 +211,7 @@ The LP-shrinking side of this comparison re-solves the cycle relaxation after ev
 
 ## 8. Goemans–Williamson (1995)
 
-SDP: `max ¼ Σ_{uv∈E} w_uv (1 − X_uv)` s.t. `X ⪰ 0`, `X_uu = 1`. Factor `X = VᵀV` and round with a
+SDP: `max ½ Σ_{uv∈E} w_uv (1 − X_uv)` (a cut indicator is `(1 − s_u s_v)/2`) s.t. `X ⪰ 0`, `X_uu = 1`. Factor `X = VᵀV` and round with a
 random hyperplane: `x_u = [r·v_u ≥ 0]`, `r ~ N(0, I)`. Guarantee: `E[cut] ≥ 0.878·OPT` for
 **non-negative** weights only. The Fig. 6 instances are unweighted, so it applies there. The
 number of hyperplanes is not stated (A10). We report the mean over 1000 hyperplanes and also log
@@ -243,7 +243,7 @@ the subscript counts **shrunk** vertices. This resolves A3.
 
 ## 10. Ambiguity log (resolutions)
 
-A1–A11 are from `WORK_PLAN.md` §6. A12–A20 are new, found during WP1.
+A1–A11 are from `WORK_PLAN.md` §6. A12–A20 were found during WP1, A21–A22 during WP2/WP3.
 
 | ID | Issue | Resolution |
 |---|---|---|
@@ -267,6 +267,8 @@ A1–A11 are from `WORK_PLAN.md` §6. A12–A20 are new, found during WP1.
 | A18 | Text says max deviation on 100-vertex instances is 1 %, but Table 1 shows 0.02 for 100trf. | Compare against the table values and note the inconsistency in the report. |
 | A19 | `ising2.5-100_5555` weights: "decaying exponentially" (text) vs. "proportional to distance" (caption). | Irrelevant for us: download the exact instance from the Biq Mac library (ref. [76]) instead of generating it. |
 | A20 | Hardware shot count for Table 2 not explicit. | 10,000 (the §6.2 runtime is quoted for 10,000 executions). Budget accordingly. |
+| A21 | Table 1's property marks for the shrunk 2×3 grids cannot all hold: `2x3g6rc` (the unshrunk 2×3 grid) is marked *not* triangle-free, and no ±1 weighting of the grid gives the marked `2x3g5c` properties under LP shrinking (searched all 128 weightings, 30 tie-break seeds each). Marks re-checked against the arXiv HTML. | Keep our derived set (`data/instances/table1_2x3g/`) and report its own properties next to the paper's in WP5. |
+| A22 | Which pairs random shrinking may merge: any vertex pair or only edges? | Any pair (consistent with the dense LP, which also merges non-edges). RQAOA (§6.3) merges edges only. |
 
 ## 11. Equation-number map
 

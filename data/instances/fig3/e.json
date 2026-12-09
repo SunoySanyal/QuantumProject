@@ -1,0 +1,15 @@
+{
+  "name": "e",
+  "n": 4,
+  "cmax": 1.26,
+  "cmin": -1.22,
+  "cmax_source": "brute force",
+  "metadata": {
+    "set": "fig3",
+    "source": "paper Fig. 3(e), transcribed from the figure",
+    "paper_figure_file": "compl4normal",
+    "topology": "K4",
+    "weights": "N (2 decimals, as printed)"
+  },
+  "edges": [[0, 1, 0.23], [0, 2, 0.72], [0, 3, -0.04], [1, 2, -1.48], [1, 3, 0.03], [2, 3, 0.28]]
+}

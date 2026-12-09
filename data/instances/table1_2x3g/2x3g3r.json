@@ -1,0 +1,36 @@
+{
+  "name": "2x3g3r",
+  "n": 3,
+  "cmax": 0.0,
+  "cmin": 0.0,
+  "cmax_source": "brute force",
+  "metadata": {
+    "set": "table1_2x3g",
+    "source": "derived from 2x3b by shrinking (scripts/make_shrunk_instances.py)",
+    "shrunk_from": "2x3b",
+    "num_shrunk": 3,
+    "correlations": "random (zero)",
+    "random_seed": 301,
+    "merges": [
+      [
+        1,
+        5,
+        1
+      ],
+      [
+        1,
+        4,
+        1
+      ],
+      [
+        1,
+        3,
+        1
+      ]
+    ],
+    "offset": 0.0,
+    "weights": "derived from \u00b11",
+    "best_original_cut_after_unshrink": 0.0
+  },
+  "edges": []
+}

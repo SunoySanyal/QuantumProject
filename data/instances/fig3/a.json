@@ -1,0 +1,15 @@
+{
+  "name": "a",
+  "n": 4,
+  "cmax": 0.0,
+  "cmin": -2.0,
+  "cmax_source": "brute force",
+  "metadata": {
+    "set": "fig3",
+    "source": "paper Fig. 3(a), transcribed from the figure",
+    "paper_figure_file": "ring4",
+    "topology": "ring",
+    "weights": "\u00b11"
+  },
+  "edges": [[0, 1, -1.0], [0, 3, 1.0], [1, 2, -1.0], [2, 3, -1.0]]
+}

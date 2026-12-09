@@ -247,6 +247,7 @@ gurobi.log
 # Large or regenerable data
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/README.md
 data/results/**/*.npz
 data/results/**/*.pkl
 data/results/**/*.h5

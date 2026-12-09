@@ -75,8 +75,8 @@ Extra requirements:
 |---|---|
 | WP0 Setup & infrastructure | done except Gurobi licence renewal and IBM account (manual) |
 | WP1 Theory & paper study | done ([docs/THEORY_NOTES.md](docs/THEORY_NOTES.md)) |
-| WP2 Instances & data | not started |
-| WP3 Classical core (LP, shrinking, exact, GW) | not started |
+| WP2 Instances & data | done; exact max cut still unknown for `100reg` and G(100, p ≥ 0.1) ([data/instances/README.md](data/instances/README.md)) |
+| WP3 Classical core (LP, shrinking, exact, GW) | done ([notebooks/01_classical_validation.ipynb](notebooks/01_classical_validation.ipynb)) |
 | WP4 Quantum core (analytic QAOA, circuits, hardware) | not started |
 | WP5 Reproduce Table 1 / Fig. 4 | not started |
 | WP6 Reproduce Table 2 / Fig. 5 | not started |

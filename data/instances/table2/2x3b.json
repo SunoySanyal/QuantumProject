@@ -1,0 +1,15 @@
+{
+  "name": "2x3b",
+  "n": 6,
+  "cmax": 2.0,
+  "cmin": -3.0,
+  "cmax_source": "brute force",
+  "metadata": {
+    "set": "table2",
+    "source": "generated (qshrink.generators)",
+    "seed": 101,
+    "weights": "\u00b11",
+    "topology": "2x3 grid"
+  },
+  "edges": [[0, 1, -1.0], [0, 3, 1.0], [1, 2, 1.0], [1, 4, -1.0], [2, 5, -1.0], [3, 4, 1.0], [4, 5, -1.0]]
+}

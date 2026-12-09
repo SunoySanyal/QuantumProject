@@ -1,0 +1,107 @@
+name,set,n,m,weights,regular,triangle_free,binary_weights,mean_degree,mean_abs_weight,cmax,cmin,cmax_source
+ising2.5-100_5555,biqmac,100,4950,"Gaussian decaying with distance, stored as integers",True,False,False,99.0,1398.466869,2460049.0,-2756938.0,"cmax: cycle relaxation is integral, hence optimal (36.5 s); cmin: cycle relaxation is integral, hence optimal (19.1 s); cmax equals the Biq Mac published optimum"
+t2g10_5555,biqmac,100,200,"Gaussian, stored as integers (apparently scaled by ~1e5)",True,True,False,4.0,79695.09,6049461.0,-6884263.0,"cmax: HiGHS MIP, proven optimal (2.7 s); cmin: HiGHS MIP, proven optimal (3.0 s); cmax equals the Biq Mac published optimum"
+100rand0.05_00,er100,100,232,1 (unweighted),False,False,True,4.64,1.0,191.0,0.0,"cmax: HiGHS MIP, proven optimal (11.7 s)"
+100rand0.05_01,er100,100,232,1 (unweighted),False,False,True,4.64,1.0,191.0,0.0,"cmax: HiGHS MIP, proven optimal (10.5 s)"
+100rand0.05_02,er100,100,241,1 (unweighted),False,False,True,4.82,1.0,195.0,0.0,"cmax: HiGHS MIP, proven optimal (11.4 s)"
+100rand0.05_03,er100,100,242,1 (unweighted),False,False,True,4.84,1.0,197.0,0.0,"cmax: HiGHS MIP, proven optimal (12.9 s)"
+100rand0.05_04,er100,100,271,1 (unweighted),False,False,True,5.42,1.0,217.0,0.0,"cmax: HiGHS MIP, proven optimal (21.8 s)"
+100rand0.05_05,er100,100,251,1 (unweighted),False,False,True,5.02,1.0,206.0,0.0,"cmax: HiGHS MIP, proven optimal (15.2 s)"
+100rand0.05_06,er100,100,249,1 (unweighted),False,False,True,4.98,1.0,201.0,0.0,"cmax: HiGHS MIP, proven optimal (18.2 s)"
+100rand0.05_07,er100,100,232,1 (unweighted),False,False,True,4.64,1.0,190.0,0.0,"cmax: HiGHS MIP, proven optimal (13.4 s)"
+100rand0.05_08,er100,100,236,1 (unweighted),False,False,True,4.72,1.0,192.0,0.0,"cmax: HiGHS MIP, proven optimal (16.1 s)"
+100rand0.05_09,er100,100,284,1 (unweighted),False,False,True,5.68,1.0,223.0,0.0,"cmax: HiGHS MIP, proven optimal (25.9 s)"
+100rand0.05_10,er100,100,245,1 (unweighted),False,False,True,4.9,1.0,201.0,0.0,"cmax: HiGHS MIP, proven optimal (12.9 s)"
+100rand0.05_11,er100,100,235,1 (unweighted),False,False,True,4.7,1.0,194.0,0.0,"cmax: HiGHS MIP, proven optimal (13.9 s)"
+100rand0.05_12,er100,100,239,1 (unweighted),False,False,True,4.78,1.0,194.0,0.0,"cmax: HiGHS MIP, proven optimal (15.9 s)"
+100rand0.05_13,er100,100,288,1 (unweighted),False,False,True,5.76,1.0,228.0,0.0,"cmax: HiGHS MIP, proven optimal (28.0 s)"
+100rand0.05_14,er100,100,259,1 (unweighted),False,False,True,5.18,1.0,208.0,0.0,"cmax: HiGHS MIP, proven optimal (12.0 s)"
+100rand0.05_15,er100,100,259,1 (unweighted),False,False,True,5.18,1.0,209.0,0.0,"cmax: HiGHS MIP, proven optimal (27.4 s)"
+100rand0.05_16,er100,100,268,1 (unweighted),False,False,True,5.36,1.0,216.0,0.0,"cmax: HiGHS MIP, proven optimal (13.8 s)"
+100rand0.05_17,er100,100,242,1 (unweighted),False,False,True,4.84,1.0,197.0,0.0,"cmax: HiGHS MIP, proven optimal (9.8 s)"
+100rand0.05_18,er100,100,249,1 (unweighted),False,False,True,4.98,1.0,203.0,0.0,"cmax: HiGHS MIP, proven optimal (10.3 s)"
+100rand0.05_19,er100,100,263,1 (unweighted),False,False,True,5.26,1.0,213.0,0.0,"cmax: HiGHS MIP, proven optimal (15.0 s)"
+100rand0.1_00,er100,100,505,1 (unweighted),False,False,True,10.1,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_01,er100,100,472,1 (unweighted),False,False,True,9.44,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_02,er100,100,493,1 (unweighted),False,False,True,9.86,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_03,er100,100,441,1 (unweighted),False,False,True,8.82,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_04,er100,100,492,1 (unweighted),False,False,True,9.84,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_05,er100,100,513,1 (unweighted),False,False,True,10.26,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_06,er100,100,510,1 (unweighted),False,False,True,10.2,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_07,er100,100,461,1 (unweighted),False,False,True,9.22,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_08,er100,100,522,1 (unweighted),False,False,True,10.44,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_09,er100,100,478,1 (unweighted),False,False,True,9.56,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_10,er100,100,490,1 (unweighted),False,False,True,9.8,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_11,er100,100,489,1 (unweighted),False,False,True,9.78,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_12,er100,100,520,1 (unweighted),False,False,True,10.4,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_13,er100,100,504,1 (unweighted),False,False,True,10.08,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_14,er100,100,478,1 (unweighted),False,False,True,9.56,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_15,er100,100,528,1 (unweighted),False,False,True,10.56,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_16,er100,100,503,1 (unweighted),False,False,True,10.06,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_17,er100,100,444,1 (unweighted),False,False,True,8.88,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_18,er100,100,501,1 (unweighted),False,False,True,10.02,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.1_19,er100,100,509,1 (unweighted),False,False,True,10.18,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_00,er100,100,750,1 (unweighted),False,False,True,15.0,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_01,er100,100,754,1 (unweighted),False,False,True,15.08,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_02,er100,100,734,1 (unweighted),False,False,True,14.68,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_03,er100,100,722,1 (unweighted),False,False,True,14.44,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_04,er100,100,752,1 (unweighted),False,False,True,15.04,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_05,er100,100,731,1 (unweighted),False,False,True,14.62,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_06,er100,100,730,1 (unweighted),False,False,True,14.6,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_07,er100,100,726,1 (unweighted),False,False,True,14.52,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_08,er100,100,725,1 (unweighted),False,False,True,14.5,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_09,er100,100,737,1 (unweighted),False,False,True,14.74,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_10,er100,100,744,1 (unweighted),False,False,True,14.88,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_11,er100,100,745,1 (unweighted),False,False,True,14.9,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_12,er100,100,771,1 (unweighted),False,False,True,15.42,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_13,er100,100,738,1 (unweighted),False,False,True,14.76,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_14,er100,100,734,1 (unweighted),False,False,True,14.68,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_15,er100,100,719,1 (unweighted),False,False,True,14.38,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_16,er100,100,745,1 (unweighted),False,False,True,14.9,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_17,er100,100,768,1 (unweighted),False,False,True,15.36,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_18,er100,100,726,1 (unweighted),False,False,True,14.52,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.15_19,er100,100,683,1 (unweighted),False,False,True,13.66,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_00,er100,100,955,1 (unweighted),False,False,True,19.1,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_01,er100,100,996,1 (unweighted),False,False,True,19.92,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_02,er100,100,997,1 (unweighted),False,False,True,19.94,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_03,er100,100,957,1 (unweighted),False,False,True,19.14,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_04,er100,100,963,1 (unweighted),False,False,True,19.26,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_05,er100,100,1017,1 (unweighted),False,False,True,20.34,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_06,er100,100,1000,1 (unweighted),False,False,True,20.0,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_07,er100,100,970,1 (unweighted),False,False,True,19.4,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_08,er100,100,999,1 (unweighted),False,False,True,19.98,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_09,er100,100,1019,1 (unweighted),False,False,True,20.38,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_10,er100,100,967,1 (unweighted),False,False,True,19.34,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_11,er100,100,953,1 (unweighted),False,False,True,19.06,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_12,er100,100,975,1 (unweighted),False,False,True,19.5,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_13,er100,100,995,1 (unweighted),False,False,True,19.9,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_14,er100,100,1002,1 (unweighted),False,False,True,20.04,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_15,er100,100,977,1 (unweighted),False,False,True,19.54,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_16,er100,100,1050,1 (unweighted),False,False,True,21.0,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_17,er100,100,982,1 (unweighted),False,False,True,19.64,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_18,er100,100,1029,1 (unweighted),False,False,True,20.58,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+100rand0.2_19,er100,100,990,1 (unweighted),False,False,True,19.8,1.0,,0.0,cmin: empty cut (unit weights); cmax: not computed
+a,fig3,4,4,±1,True,True,True,2.0,1.0,0.0,-2.0,brute force
+b,fig3,4,3,±1,False,True,True,1.5,1.0,2.0,-1.0,brute force
+c,fig3,4,6,±1,True,False,True,3.0,1.0,1.0,-3.0,brute force
+d,fig3,4,5,±1,False,False,True,2.5,1.0,1.0,-3.0,brute force
+e,fig3,4,6,"N (2 decimals, as printed)",True,False,False,3.0,0.463333,1.26,-1.22,brute force
+f,fig3,4,5,"N (2 decimals, as printed)",False,False,False,2.5,1.012,0.0,-4.31,brute force
+100reg,table1_100,100,500,N,True,False,False,10.0,0.834782,,,"cmax: not proven (MIP 60 s limit, LP not integral); bounds in metadata; cmin: not proven (MIP 60 s limit, LP not integral); bounds in metadata"
+100trf,table1_100,100,120,N,False,True,False,2.4,0.811692,48.444430290896626,-46.1034512817037,"cmax: HiGHS MIP, proven optimal (0.3 s); cmin: HiGHS MIP, proven optimal (0.1 s)"
+2x3g2c,table1_2x3g,2,1,derived from ±1,True,True,True,1.0,2.0,0.0,-2.0,brute force
+2x3g2r,table1_2x3g,2,0,derived from ±1,True,True,False,0.0,0.0,0.0,0.0,brute force
+2x3g3c,table1_2x3g,3,3,derived from ±1,True,False,False,2.0,1.333333,0.0,-3.0,brute force
+2x3g3r,table1_2x3g,3,0,derived from ±1,True,True,False,0.0,0.0,0.0,0.0,brute force
+2x3g4c,table1_2x3g,4,5,derived from ±1,False,False,True,2.5,1.0,2.0,-2.0,brute force
+2x3g4r,table1_2x3g,4,3,derived from ±1,False,False,True,1.5,1.0,2.0,0.0,brute force
+2x3g5c,table1_2x3g,5,6,derived from ±1,False,False,True,2.4,1.0,2.0,-2.0,brute force
+2x3g5r,table1_2x3g,5,4,derived from ±1,False,True,False,1.6,1.25,2.0,-3.0,brute force
+2x3g6rc,table1_2x3g,6,7,derived from ±1,False,True,True,2.3333,1.0,2.0,-3.0,brute force
+2x3b,table2,6,7,±1,False,True,True,2.3333,1.0,2.0,-3.0,brute force
+3x3b,table2,9,12,±1,False,True,True,2.6667,1.0,4.0,-6.0,brute force
+4x4b,table2,16,24,±1,False,True,True,3.0,1.0,9.0,-7.0,brute force
+k10b,table2,10,45,±1,True,False,True,9.0,1.0,2.0,-19.0,brute force
+k10n,table2,10,45,N,True,False,False,9.0,0.809301,9.149174628713608,-10.0971284990802,brute force
+k6b,table2,6,15,±1,True,False,True,5.0,1.0,4.0,-5.0,brute force
+k6n,table2,6,15,N,True,False,False,5.0,0.883384,6.923099872285677,-2.0616295000610947,brute force
