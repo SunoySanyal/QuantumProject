@@ -12,6 +12,7 @@ MIP model: vertex variables ``y_v ∈ {0,1}``, edge variables ``z_uv ∈ [0,1]``
 
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass
 
@@ -112,11 +113,51 @@ def solve_brute_force(inst: Instance, sense: str = "max") -> CutResult:
     return CutResult(value, value, True, x, time.perf_counter() - t0)
 
 
-def solve_exact(inst: Instance, sense: str = "max", time_limit: float = 300.0) -> CutResult:
-    """Brute force for n <= 20, HiGHS MIP otherwise."""
+def default_solver() -> str:
+    """Exact solver for n > 20: ``$QSHRINK_EXACT_SOLVER`` (``highs`` or ``gurobi``), else highs."""
+    return os.environ.get("QSHRINK_EXACT_SOLVER", "highs").lower()
+
+
+def solve_exact(inst: Instance, sense: str = "max", time_limit: float = 300.0,
+                solver: str | None = None) -> CutResult:
+    """Brute force for n <= 20; otherwise the chosen MIP solver.
+
+    ``solver``: ``"highs"`` (open source; easy edge MIP first, then the triangle-cut MIP) or
+    ``"gurobi"`` (needs a licence). Default from :func:`default_solver`.
+    """
     if inst.n <= 20:
         return solve_brute_force(inst, sense)
-    return solve_cut_mip(inst, sense, time_limit=time_limit)
+    solver = (solver or default_solver()).lower()
+    if solver == "gurobi":
+        return solve_cut_gurobi(inst, sense, time_limit=time_limit)
+    if solver != "highs":
+        raise ValueError(f"unknown solver {solver!r}")
+    quick = solve_cut_mip(inst, sense, time_limit=min(30.0, time_limit))
+    if quick.optimal:
+        return quick
+    return solve_cut_triangle_mip(inst, sense, time_limit=time_limit)
+
+
+def solve_cut_gurobi(inst: Instance, sense: str = "max", time_limit: float = 300.0) -> CutResult:
+    """Exact MaxCut/MinCut with Gurobi's binary quadratic solver (requires a licence)."""
+    import gurobipy as gp
+    from gurobipy import GRB
+
+    t0 = time.perf_counter()
+    n = inst.n
+    with gp.Env(params={"OutputFlag": 0}) as env, gp.Model(env=env) as m:
+        y = m.addVars(n, vtype=GRB.BINARY)
+        m.addConstr(y[n - 1] == 0)  # symmetry
+        obj = gp.quicksum(w * (y[u] + y[v] - 2 * y[u] * y[v]) for u, v, w in inst.edges)
+        m.setObjective(obj, GRB.MAXIMIZE if sense == "max" else GRB.MINIMIZE)
+        m.Params.TimeLimit = time_limit
+        m.Params.MIPGap = 0.0
+        m.optimize()
+        if m.SolCount == 0:
+            return CutResult(None, m.ObjBound, False, None, time.perf_counter() - t0)
+        x = np.array([int(round(y[i].X)) for i in range(n)])
+        return CutResult(inst.cut_value(x), float(m.ObjBound), m.Status == GRB.OPTIMAL, x,
+                         time.perf_counter() - t0)
 
 
 def solve_cut_lp_certificate(inst: Instance, sense: str = "max", tol: float = 1e-6) -> CutResult:
@@ -142,3 +183,86 @@ def solve_cut_lp_certificate(inst: Instance, sense: str = "max", tol: float = 1e
     if abs(sign * value - r.bound) > 1e-6 * max(1.0, abs(r.bound)):
         return CutResult(value, sign * r.bound, False, x, time.perf_counter() - t0)
     return CutResult(value, value, True, x, time.perf_counter() - t0)
+
+
+def solve_cut_triangle_mip(
+    inst: Instance, sense: str = "max", time_limit: float = 600.0, verbose: bool = False,
+) -> CutResult:
+    """Exact MaxCut/MinCut: binary pair variables on K_n with lazily added triangle inequalities.
+
+    Integer points satisfying all triangle inequalities of K_n are exactly the cuts, so this
+    formulation is exact and its LP relaxation is the (strong) cycle relaxation. Procedure:
+
+    1. solve the cycle relaxation (its cuts seed the MIP; if it is integral we are done);
+    2. solve the MIP with HiGHS over the current triangle inequalities;
+    3. if the integer solution violates any triangle inequality, add those and go to 2.
+
+    Open-source alternative to a Gurobi model while no licence is available.
+    """
+    import highspy
+
+    from qshrink.relaxation import (
+        _PATTERNS,
+        _RHS,
+        _pair_index,
+        _violated_triangles,
+        solve_cycle_relaxation,
+    )
+
+    if sense not in ("max", "min"):
+        raise ValueError("sense must be 'max' or 'min'")
+    t0 = time.perf_counter()
+    sign = 1.0 if sense == "max" else -1.0
+    target = inst if sense == "max" else Instance(
+        inst.name, inst.n, [(u, v, -w) for u, v, w in inst.edges])
+    lp = solve_cycle_relaxation(target)
+    if np.allclose(lp.X, np.round(lp.X), atol=1e-6):
+        x = np.round(lp.X[0]).astype(int)
+        val = inst.cut_value(x)
+        return CutResult(val, val, True, x, time.perf_counter() - t0)
+
+    n = inst.n
+    idx = _pair_index(n)
+    nvar = n * (n - 1) // 2
+    cost = np.zeros(nvar)
+    for u, v, w in target.edges:
+        cost[idx[u, v]] += w
+    h = highspy.Highs()
+    h.setOptionValue("output_flag", verbose)
+    h.changeObjectiveSense(highspy.ObjSense.kMaximize)
+    h.addVars(nvar, np.zeros(nvar), np.ones(nvar))
+    h.changeColsCost(nvar, np.arange(nvar, dtype=np.int32), cost)
+    h.changeColsIntegrality(nvar, np.arange(nvar, dtype=np.int32),
+                            np.full(nvar, highspy.HighsVarType.kInteger))
+
+    def add(cuts: np.ndarray) -> None:
+        i, j, k, p = cuts.T
+        cols = np.column_stack([idx[i, j], idx[j, k], idx[i, k]]).astype(np.int32)
+        m = len(cuts)
+        h.addRows(m, np.full(m, -highspy.kHighsInf), _RHS[p], 3 * m,
+                  np.arange(0, 3 * m, 3, dtype=np.int32), cols.ravel(), _PATTERNS[p].ravel())
+
+    add(lp.cuts)
+    best_bound = lp.bound
+    while True:
+        remaining = time_limit - (time.perf_counter() - t0)
+        if remaining <= 0:
+            return CutResult(None, sign * best_bound, False, None, time.perf_counter() - t0)
+        h.setOptionValue("time_limit", remaining)
+        h.run()
+        info = h.getInfo()
+        best_bound = min(best_bound, info.mip_dual_bound)
+        status = h.getModelStatus()
+        sol = np.asarray(h.getSolution().col_value)
+        if status != highspy.HighsModelStatus.kOptimal:
+            return CutResult(None, sign * best_bound, False, None, time.perf_counter() - t0)
+        X = np.zeros((n, n))
+        iu, ju = np.triu_indices(n, k=1)
+        X[iu, ju] = np.round(sol)
+        X[ju, iu] = X[iu, ju]
+        viol = _violated_triangles(X, 0.5, 100_000)
+        if len(viol) == 0:
+            x = X[0].astype(int)
+            val = inst.cut_value(x)
+            return CutResult(val, val, True, x, time.perf_counter() - t0)
+        add(viol)

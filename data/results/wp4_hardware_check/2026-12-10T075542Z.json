@@ -1,0 +1,60 @@
+{
+  "metadata": {
+    "experiment": "wp4_hardware_check",
+    "timestamp": "2026-12-10T07:55:42+00:00",
+    "git_hash": "986cdb7e9e4606484d99e9d9394f26dcdd976007-dirty",
+    "qshrink_version": "0.0.1",
+    "python": "3.12.10",
+    "seed": 1,
+    "backend": "ibm:ibm_rensselaer",
+    "shots": 1000,
+    "job_id": "dcd5ltahqbjc73adg2s0",
+    "num_qubits": 120,
+    "calibration_time": "2026-12-10 01:44:44-05:00",
+    "depth": 57,
+    "two_qubit_gates": 13,
+    "shrunk_n": 4,
+    "shrunk_m": 5,
+    "offset": 0.0
+  },
+  "data": {
+    "instance": "2x3b",
+    "num_shrunk": 2,
+    "correlations": "lp",
+    "ratio": 0.7322,
+    "mean_cut": 0.661,
+    "best_cut": 2.0,
+    "params": [
+      0.684719203002283,
+      0.39269908169872414
+    ],
+    "usage_seconds": 2,
+    "wall_seconds": 17.246504306793213,
+    "job_metrics": {
+      "caller": "qiskit",
+      "qiskit_version": "qiskit_ibm_runtime-0.52.1,qiskit-2.6.3*,qiskit_aer-0.18.4",
+      "timestamps": {
+        "created": "2026-12-10T07:55:33.550823Z",
+        "finished": "2026-12-10T07:55:39.274135Z",
+        "running": "2026-12-10T07:55:34.998789Z"
+      },
+      "usage": {
+        "qpu_charge_time_seconds": 2,
+        "value": 0.032762,
+        "unit": "resource_units",
+        "status": "complete",
+        "details": [
+          {
+            "value": 0.032762,
+            "unit": "resource_units",
+            "metric": {
+              "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+              "value": 2
+            }
+          }
+        ]
+      },
+      "circuits_execution_time_ns": 263668224
+    }
+  }
+}

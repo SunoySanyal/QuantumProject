@@ -155,8 +155,8 @@ graphs but exponential in common-neighbourhood size on dense ones: about `2^{97}
 `K_100`. On complete graphs, use the equivalent product form instead:
 `Σ_{odd N} Π… = ½[Π_{r∈Λ}(a_r + b_r) − Π_{r∈Λ}(a_r − b_r)]·Π_{rest}`, where
 `a_r = cos γw_ur cos γw_vr` and `b_r = sin γw_ur sin γw_vr`, i.e.
-`½ P_rest [Π_r cos γ(w_ur − w_vr) − Π_r cos γ(w_ur + w_vr)]` (Ozaeta et al. 2022). **To implement
-and test in WP4 (T4.1).**
+`½ P_rest [Π_r cos γ(w_ur − w_vr) − Π_r cos γ(w_ur + w_vr)]` (Ozaeta et al. 2022). Implemented in
+`qshrink.qaoa_analytic` and tested against the subset-sum form and statevector (WP4).
 
 Correlation from QAOA (used by RQAOA): `⟨Z_uZ_v⟩ = 1 − 2 f_uv / w_uv`.
 

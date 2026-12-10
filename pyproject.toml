@@ -33,7 +33,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra -m 'not hardware'"  # run hardware tests explicitly: pytest -m hardware
 markers = [
     "gurobi: needs a working gurobipy licence (size-limited pip licence is enough for smoke tests)",
     "hardware: talks to real IBM Quantum hardware (never run by default)",

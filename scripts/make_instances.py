@@ -5,6 +5,10 @@ Deterministic: all random instances use the seeds below, so re-running reproduce
     python scripts/make_instances.py                    # everything, exact cuts with HiGHS
     python scripts/make_instances.py --mip-time-limit 0  # skip the HiGHS runs (fast)
     python scripts/make_instances.py --er-mip 0.05       # also exact cuts for G(100, 0.05)
+    python scripts/make_instances.py --solver gurobi --er-mip 0.1 0.15 0.2   # with a licence
+
+Proven values already stored are reused (pass --recompute to redo them), so a rerun only works
+on the instances whose cuts are still unknown.
 
 HiGHS proves the 100-vertex ER max cuts only for p = 0.05 within a minute; for denser graphs it
 stalls (WP3 adds cycle-inequality cuts to fix that), so ER exact cuts are opt-in per density.
@@ -22,7 +26,7 @@ import sys
 from pathlib import Path
 
 from qshrink import generators as gen
-from qshrink.exact import solve_cut_lp_certificate, solve_cut_mip
+from qshrink.exact import solve_cut_lp_certificate, solve_cut_mip, solve_exact
 from qshrink.instances import (
     BRUTE_FORCE_MAX_N,
     INSTANCES_DIR,
@@ -103,8 +107,8 @@ def build() -> list[tuple[str, Instance]]:
     return out
 
 
-def exact_cuts_mip(inst: Instance, time_limit: float) -> None:
-    """Fill cmax / cmin with HiGHS where it proves optimality; otherwise record bounds."""
+def exact_cuts_mip(inst: Instance, time_limit: float, solver: str = "highs") -> None:
+    """Fill cmax / cmin where the solver proves optimality; otherwise record bounds."""
     published = inst.cmax
     nonneg = bool(all(w >= 0 for w in inst.weights()))
     senses = ["max"] if nonneg else ["max", "min"]
@@ -113,12 +117,16 @@ def exact_cuts_mip(inst: Instance, time_limit: float) -> None:
     sources = []
     for sense in senses:
         key = "cmax" if sense == "max" else "cmin"
-        res = solve_cut_mip(inst, sense, time_limit=time_limit)
-        how = f"HiGHS MIP, proven optimal ({res.seconds:.1f} s)"
+        res = solve_cut_mip(inst, sense, time_limit=min(time_limit, 30.0))
+        how = f"HiGHS edge MIP, proven optimal ({res.seconds:.1f} s)"
         if not res.optimal:
             lp = solve_cut_lp_certificate(inst, sense)
             if lp.optimal:
                 res, how = lp, f"cycle relaxation is integral, hence optimal ({lp.seconds:.1f} s)"
+        if not res.optimal:
+            res = solve_exact(inst, sense, time_limit=time_limit, solver=solver)
+            label = "Gurobi" if solver == "gurobi" else "HiGHS triangle-cut MIP"
+            how = f"{label}, proven optimal ({res.seconds:.1f} s)"
         if res.optimal:
             setattr(inst, key, res.value)
             sources.append(f"{key}: {how}")
@@ -210,9 +218,11 @@ def write_stats() -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mip-time-limit", type=float, default=120.0,
-                    help="seconds per HiGHS solve for n > 24 (0 = skip)")
+                    help="seconds per exact solve for n > 24 (0 = skip)")
+    ap.add_argument("--solver", choices=["highs", "gurobi"], default="highs",
+                    help="exact solver for instances the quick methods cannot prove")
     ap.add_argument("--er-mip", type=float, nargs="*", default=[],
-                    help="ER densities whose 20 graphs also get HiGHS exact cuts")
+                    help="ER densities whose 20 graphs also get exact cuts")
     ap.add_argument("--recompute", action="store_true",
                     help="re-solve exact cuts even if a proven value is already stored")
     ap.add_argument("--stats-only", action="store_true",
@@ -229,7 +239,7 @@ def main() -> None:
             elif not args.recompute and reuse_cached(inst, INSTANCES_DIR / set_name):
                 pass
             elif args.mip_time_limit > 0:
-                exact_cuts_mip(inst, args.mip_time_limit)
+                exact_cuts_mip(inst, args.mip_time_limit, args.solver)
             save_instance(inst, INSTANCES_DIR / set_name / f"{inst.name}.json")
     write_stats()
 

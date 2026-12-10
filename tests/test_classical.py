@@ -233,3 +233,43 @@ def test_metrics():
     assert relative_deviation(np.array([0.0, 1.0, 2.0]), 1.5) == 0.25
     with pytest.raises(ValueError):
         approximation_ratio(1, 2, 2)
+
+
+@pytest.mark.parametrize("name", ["3x3b", "k6n", "k10b", "4x4b"])
+def test_iterative_shrinking_with_optimal_correlations_keeps_optimum(name):
+    """Relations chosen on the shrunk graph must map back with the right super-vertex parity."""
+    inst = load_instance(name)
+
+    def optimal_corr(g):
+        return correlations_from_cut(solve_brute_force(g).x)
+
+    for k in range(1, inst.n):
+        s = shrink_iteratively(inst, optimal_corr, k)
+        best = solve_brute_force(s.graph)
+        assert inst.cut_value(s.unshrink(best.x)) == pytest.approx(inst.cmax)
+
+
+def test_triangle_mip_matches_brute_force():
+    from qshrink.exact import solve_cut_triangle_mip
+
+    for seed in range(4):
+        inst = random_instance(10, p=0.9, seed=seed)
+        for sense in ("max", "min"):
+            r = solve_cut_triangle_mip(inst, sense, time_limit=60)
+            assert r.optimal and r.value == pytest.approx(solve_brute_force(inst, sense).value)
+    k7 = Instance.from_graph("k7", nx.complete_graph(7))  # LP = 14 is not tight: MIP loop runs
+    r = solve_cut_triangle_mip(k7, "max", time_limit=60)
+    assert r.optimal and r.value == 12
+
+
+@pytest.mark.gurobi
+def test_gurobi_cut_solver_matches_brute_force():
+    gp = pytest.importorskip("gurobipy")
+    from qshrink.exact import solve_cut_gurobi
+
+    inst = random_instance(10, p=0.7, seed=1)
+    try:
+        r = solve_cut_gurobi(inst, "max", time_limit=30)
+    except gp.GurobiError as exc:
+        pytest.skip(f"no usable Gurobi licence: {exc}")
+    assert r.optimal and r.value == pytest.approx(solve_brute_force(inst).value)

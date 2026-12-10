@@ -162,12 +162,15 @@ def shrink_iteratively(
     correlations: Callable[[Instance], np.ndarray],
     num_shrunk: int,
     edges_only: bool = False,
+    on_step: Callable[[Shrunk], None] | None = None,
 ) -> Shrunk:
     """Shrink one pair at a time, recomputing correlations on the current shrunk graph.
 
     Used for the RQAOA comparison (paper §6.3): ``correlations`` maps the current shrunk
     instance to its k×k correlation matrix (cycle relaxation, or QAOA's <Z_u Z_v>). With
     ``edges_only`` only pairs joined by an edge of the current graph are candidates (RQAOA).
+    ``on_step`` is called with the current :class:`Shrunk` after every merge, so one pass to
+    ``num_shrunk`` also yields every smaller k (used by the Fig. 6 sweep).
     """
     uf = ParityUnionFind(inst.n)
     merges: list[tuple[int, int, int]] = []
@@ -190,12 +193,17 @@ def shrink_iteratively(
         best = cand[np.lexsort((cand, -np.abs(vals[cand])))[0]]
         su, sv = int(iu[best]), int(ju[best])
         s = sigma_of(vals[best])
-        # representatives: the smallest original vertex of each super-vertex
+        # Representatives: the smallest original vertex of each super-vertex (currently its
+        # root, so parity 0). The relation is on shrunk vertices, x'_su XOR x'_sv = d, and
+        # x_o = x'_root XOR parity[o]; the parity terms keep this right for any representative.
         ou = int(np.flatnonzero(current.root_of == su)[0])
         ov = int(np.flatnonzero(current.root_of == sv)[0])
-        uf.union(ou, ov, different=int(s == -1))
-        merges.append((ou, ov, s))
+        d = int(s == -1) ^ int(current.parity[ou]) ^ int(current.parity[ov])
+        uf.union(ou, ov, different=d)
+        merges.append((ou, ov, 1 - 2 * d))  # sigma between the two original vertices
         current = build_shrunk(inst, uf, merges)
+        if on_step is not None:
+            on_step(current)
     return current
 
 

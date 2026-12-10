@@ -207,6 +207,15 @@ Planned modules in `src/qshrink/`:
 | T7.3 | **GW** mean approximation ratio per ensemble (horizontal line). |
 | T7.4 | Compute cost: re-solving the LP up to 90 times per graph at ~60 s each is ~1.5 h per graph and ~120 h in total. Mitigations: warm-start the LP from the previous solution and constraint pool, run in parallel, use the sparse odd-cycle separation instead of all triangles, or a coarser k grid first. Benchmark and pick before the full run. |
 | T7.5 | Plot the Fig. 6 equivalent (mean r vs. k, colour = density, marker = method). Check the crossover points (d = 0.15: RQAOA wins only for k > 70; d = 0.2: LP wins up to k ≈ 50; GW beats LP at d = 0.2 for k > 60). |
+| T7.6 | *(Optional, added 2026-12-10)* **SDP bounds on C_max.** Solve the GW SDP `max ½ Σ w_uv (1 − X_uv)`, `X ⪰ 0`, `diag X = 1` (already in `qshrink.baselines.goemans_williamson`). Its value `S` is an upper bound, `C_max ≤ S`. The GW guarantee `E[GW cut] ≥ α·S` with `α = 0.87856` gives a lower bound `C_max ≥ α·S`. **Valid only for non-negative weights**, so it applies to the unweighted ER graphs of Fig. 6, not to the signed instances of Table 2. Uses: (a) a certified bracket on r when C_max is unknown, `value/S ≤ r ≤ value/C_lb`, with `C_lb = max(α·S, best cut found)`; (b) a sanity check on the exact Gurobi values (`α·S ≤ C_max ≤ min(S, LP bound)`); (c) a second bound to report next to the cycle-relaxation bound. See the note below. |
+
+**Note on T7.6 (expected value, not yet measured):** the guarantee `α·S` is a worst-case
+bound, so on typical graphs it lies well below C_max, and the best GW cut actually found is the
+tighter lower bound. The bracket on r is therefore only as narrow as the gap between S and C_max.
+Measure this gap on the G(100, 0.05) graphs, whose C_max is proven, before relying on it. If it is
+wider than the ±2 pp acceptance target, T7.6 is a cross-check and cannot replace exact C_max
+values. Method *rankings* (LP shrinking vs. RQAOA vs. GW) do not depend on C_max, because every
+method on a graph is divided by the same C_max.
 
 **Deliverables:** D7.1 `scripts/exp_fig6.py` (resumable, checkpointed). D7.2 results. D7.3 figure. D7.4 report section.
 **Acceptance:** at d = 0.05, LP shrinking ≥ 99.7 % and RQAOA ≤ ~96.5 % at large k. Crossover points within ±10 shrunk vertices of the paper's.

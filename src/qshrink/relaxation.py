@@ -30,6 +30,7 @@ class RelaxationResult:
     rounds: int
     n_cuts: int  # triangle inequalities in the final LP
     seconds: float
+    cuts: np.ndarray | None = None  # (n_cuts, 4) rows (i, j, k, pattern) of the final LP
 
     def correlations(self) -> np.ndarray:
         """b_uv = 1 - 2 x*_uv (eq. 14); diagonal set to 0."""
@@ -87,7 +88,8 @@ def solve_cycle_relaxation(
     t0 = time.perf_counter()
     n = inst.n
     if n < 2:
-        return RelaxationResult(np.zeros((n, n)), 0.0, 0, 0, time.perf_counter() - t0)
+        return RelaxationResult(np.zeros((n, n)), 0.0, 0, 0, time.perf_counter() - t0,
+                                np.empty((0, 4), dtype=np.int64))
     idx = _pair_index(n)
     nvar = n * (n - 1) // 2
     cost = np.zeros(nvar)
@@ -102,6 +104,7 @@ def solve_cycle_relaxation(
     h.changeColsCost(nvar, np.arange(nvar, dtype=np.int32), cost)
 
     n_cuts, rounds = 0, 0
+    all_cuts: list[np.ndarray] = []
     X = np.zeros((n, n))
     while rounds < max_rounds:
         h.run()
@@ -126,9 +129,11 @@ def solve_cycle_relaxation(
         h.addRows(m, np.full(m, -highspy.kHighsInf), _RHS[p],
                   3 * m, np.arange(0, 3 * m, 3, dtype=np.int32), cols.ravel(), vals.ravel())
         n_cuts += m
+        all_cuts.append(cuts)
     else:
         raise RuntimeError(f"separation did not converge in {max_rounds} rounds")
 
     bound = float(h.getInfo().objective_function_value)
+    cut_rows = np.vstack(all_cuts) if all_cuts else np.empty((0, 4), dtype=np.int64)
     return RelaxationResult(X=X, bound=bound, rounds=rounds, n_cuts=n_cuts,
-                            seconds=time.perf_counter() - t0)
+                            seconds=time.perf_counter() - t0, cuts=cut_rows)

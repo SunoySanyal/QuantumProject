@@ -77,10 +77,10 @@ Extra requirements:
 | WP1 Theory & paper study | done ([docs/THEORY_NOTES.md](docs/THEORY_NOTES.md)) |
 | WP2 Instances & data | done; exact max cut still unknown for `100reg` and G(100, p ≥ 0.1) ([data/instances/README.md](data/instances/README.md)) |
 | WP3 Classical core (LP, shrinking, exact, GW) | done ([notebooks/01_classical_validation.ipynb](notebooks/01_classical_validation.ipynb)) |
-| WP4 Quantum core (analytic QAOA, circuits, hardware) | not started |
-| WP5 Reproduce Table 1 / Fig. 4 | not started |
-| WP6 Reproduce Table 2 / Fig. 5 | not started |
-| WP7 Reproduce Fig. 6 | not started |
+| WP4 Quantum core (analytic QAOA, circuits, hardware) | done, incl. a hardware check on `ibm_rensselaer` ([notebooks/02_qaoa_validation.ipynb](notebooks/02_qaoa_validation.ipynb)) |
+| WP5 Reproduce Table 1 / Fig. 4 | scripts ready, not run ([docs/RUNBOOK_WP5-7.md](docs/RUNBOOK_WP5-7.md)) |
+| WP6 Reproduce Table 2 / Fig. 5 | scripts ready, not run ([docs/RUNBOOK_WP5-7.md](docs/RUNBOOK_WP5-7.md)) |
+| WP7 Reproduce Fig. 6 | scripts ready, not run; needs Gurobi ([docs/RUNBOOK_WP5-7.md](docs/RUNBOOK_WP5-7.md)) |
 | WP8 Analysis & final report | not started |
 
 ## Citation
