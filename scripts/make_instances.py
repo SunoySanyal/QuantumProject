@@ -117,13 +117,18 @@ def exact_cuts_mip(inst: Instance, time_limit: float, solver: str = "highs") -> 
     sources = []
     for sense in senses:
         key = "cmax" if sense == "max" else "cmin"
-        res = solve_cut_mip(inst, sense, time_limit=min(time_limit, 30.0))
-        how = f"HiGHS edge MIP, proven optimal ({res.seconds:.1f} s)"
-        if not res.optimal:
+        if solver == "gurobi":
+            # Gurobi proves these in seconds; the HiGHS and LP pre-checks below can take minutes.
+            res = solve_exact(inst, sense, time_limit=time_limit, solver=solver)
+            how = f"Gurobi, proven optimal ({res.seconds:.1f} s)"
+        else:
+            res = solve_cut_mip(inst, sense, time_limit=min(time_limit, 30.0))
+            how = f"HiGHS edge MIP, proven optimal ({res.seconds:.1f} s)"
+        if not res.optimal and solver != "gurobi":
             lp = solve_cut_lp_certificate(inst, sense)
             if lp.optimal:
                 res, how = lp, f"cycle relaxation is integral, hence optimal ({lp.seconds:.1f} s)"
-        if not res.optimal:
+        if not res.optimal and solver != "gurobi":
             res = solve_exact(inst, sense, time_limit=time_limit, solver=solver)
             label = "Gurobi" if solver == "gurobi" else "HiGHS triangle-cut MIP"
             how = f"{label}, proven optimal ({res.seconds:.1f} s)"

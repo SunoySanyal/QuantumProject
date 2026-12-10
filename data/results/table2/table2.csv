@@ -1,0 +1,10 @@
+solver,instance,r0,r1,r_n/2,r_n-6,r_n-4,r_n-2,paper_r0,paper_r1,paper_r_n/2,paper_r_n-6,paper_r_n-4,paper_r_n-2
+qaoa_ibm:ibm_rensselaer,2x3b,69,79,88,69,78,99,53,66,98,53,90,100
+qaoa_ibm:ibm_rensselaer,k6b,48,68,81,48,73,99,47,68,86,47,73,94
+qaoa_ibm:ibm_rensselaer,k6n,64,76,93,64,87,99,44,38,79,44,56,94
+qaoa_ibm:ibm_rensselaer,3x3b,68,74,80,82,95,100,57,71,90,83,90,96
+qaoa_ibm:ibm_rensselaer,k10b,62,65,86,66,92,100,69,71,82,76,74,88
+qaoa_ibm:ibm_rensselaer,k10n,57,65,83,69,90,100,51,55,79,73,74,98
+qaoa_ibm:ibm_rensselaer,4x4b,–,–,87,80,94,100,–,–,73,80,86,98
+qaoa_ibm:ibm_rensselaer,t2g10_5555,–,–,–,98,99,100,–,–,–,96,98,99
+qaoa_ibm:ibm_rensselaer,ising2.5-100_5555,–,–,–,96,99,100,–,–,–,98,99,99
