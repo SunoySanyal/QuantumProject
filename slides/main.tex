@@ -201,15 +201,14 @@ t2g10 \textbf{beats} it (98 vs 96), ising is \textbf{below} it (96 vs 98)\par\me
 \begin{column}{.37\textwidth}
 \small
 \hl{The test}\par
-80 random graphs, n = 100: shrink k, solve the rest exactly (Gurobi)\par\medskip
+80 graphs, n = 100; the rest solved exactly\par\medskip
 \hl{r at k = 90, p = 0.05 / 0.1 / 0.15}\par
 LP: \FigSixLPA{} / \FigSixLPB{} / \FigSixLPC\par
 RQAOA: \FigSixRQA{} / \FigSixRQB{} / \FigSixRQC\par
 GW: \FigSixGWA{} / \FigSixGWB{} / \FigSixGWC\par\medskip
 \hl{vs the paper}\par
-LP $\geq$ 99.7\,\%: \textbf{matches}\par
-RQAOA falls with k, but stays \textbf{above} the paper's 96.5\,\%\par
-p = 0.2: optimum not proven, shaded ranges
+p = 0.05: LP $\geq$ 99.7\,\% \textbf{matches}; RQAOA \textbf{above} the paper's 96.5\,\%\par
+p = 0.2: GW beats LP for k $\geq$ 60, \textbf{as in the paper}
 \end{column}
 \end{columns}
 \source{\FigSixNote. LP re-solved after every merge, warm-started with the previous LP's tight cuts: 21\,min instead of 1.8\,h per graph. C$_{\max}$ proven with Gurobi for all 60 graphs with p $\leq$ 0.15.}

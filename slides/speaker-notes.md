@@ -44,7 +44,7 @@ Thanks, Skye. Why does LP shrinking keep the quality while random shrinking lose
 
 ## 11 · Fig. 6, C7 · Jason · 7:25–8:00 (35 s, ~90 words)
 
-The last claim, C7: LP shrinking against recursive QAOA and Goemans–Williamson on eighty random hundred-vertex graphs. LP shrinking stays at or above 99.7 percent, as in the paper. RQAOA falls as more vertices are merged, to about 97 percent: the paper's trend, slightly higher. Both beat Goemans–Williamson at about 95 percent. At the highest density the optimum is not proven, so we show ranges.
+The last claim, C7: LP shrinking against recursive QAOA and Goemans–Williamson on eighty random hundred-vertex graphs. On the sparsest graphs LP shrinking stays at or above 99.7 percent, as in the paper. RQAOA falls as more vertices are merged, to about 97 percent: the paper's trend, slightly higher. Both beat Goemans–Williamson at about 95 percent. At the highest density LP shrinking breaks down: Goemans–Williamson beats it from sixty merges on, as in the paper, and RQAOA overtakes it even earlier.
 
 ## 12 · Differences and lessons · Jason · 8:00–8:45 (45 s, ~115 words)
 

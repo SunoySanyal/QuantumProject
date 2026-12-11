@@ -473,7 +473,7 @@ for d in DENS:
     ax.plot([], [], color=DCOL[d], lw=6, label=f'p = {d}')
 for m, ls, mk, lab in METH:
     ax.plot([], [], ls=ls, marker=mk, color=GRAY, lw=2, label=lab + ('' if any(mm == m for _, mm in pts) else ' (pending)'))
-ax.set_xlim(0, 92); ax.set_ylim(.90, 1.005); ax.set_xticks(range(0, 91, 10))
+ax.set_xlim(0, 92); ax.set_ylim(.88, 1.005); ax.set_xticks(range(0, 91, 10))
 ax.set_xlabel('shrunk vertices k (of 100)'); ax.set_ylabel('approximation ratio r')
 ax.legend(frameon=False, fontsize=9, ncol=4, loc='lower left')
 if n_range:

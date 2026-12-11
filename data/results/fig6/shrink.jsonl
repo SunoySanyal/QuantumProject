@@ -160,3 +160,5 @@
 {"instance": "100rand0.2_19", "method": "rqaoa", "k": -1, "seconds": 1.6581129999831319, "snapshot_file": "100rand0.2_19__rqaoa.json", "ks": [10, 20, 30, 40, 50, 60, 70, 80, 90]}
 {"instance": "100rand0.05_01", "method": "lp_resolve", "k": -1, "seconds": 2120.626237699995, "snapshot_file": "100rand0.05_01__lp_resolve.json", "ks": [10, 20, 30, 40, 50, 60, 70, 80, 90], "lp_start": "warm"}
 {"instance": "100rand0.1_01", "method": "lp_resolve", "k": -1, "seconds": 2779.936561599956, "snapshot_file": "100rand0.1_01__lp_resolve.json", "ks": [10, 20, 30, 40, 50, 60, 70, 80, 90], "lp_start": "warm"}
+{"instance": "100rand0.15_01", "method": "lp_resolve", "k": -1, "seconds": 3733.3922951000277, "snapshot_file": "100rand0.15_01__lp_resolve.json", "ks": [10, 20, 30, 40, 50, 60, 70, 80, 90], "lp_start": "warm"}
+{"instance": "100rand0.2_01", "method": "lp_resolve", "k": -1, "seconds": 34217.95762160001, "snapshot_file": "100rand0.2_01__lp_resolve.json", "ks": [10, 20, 30, 40, 50, 60, 70, 80, 90], "lp_start": "warm"}
