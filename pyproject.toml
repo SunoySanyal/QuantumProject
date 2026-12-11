@@ -42,7 +42,7 @@ markers = [
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["notebooks"]
+extend-exclude = ["notebooks", "slides"]  # plotting scripts, compact style
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "NPY"]

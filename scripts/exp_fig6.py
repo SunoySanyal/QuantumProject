@@ -7,13 +7,14 @@ Three phases, each resumable, so the expensive exact solves can wait for a Gurob
    shrink one pair at a time up to the largest k and keep a snapshot at every k of the grid
    (default 10, 20, …, 90). One pass serves all k. Snapshots go to ``fig6/shrunk/`` (T7.1, T7.2).
    GW (SDP bound, mean and best of 1000 hyperplanes) is computed in this phase too (T7.3).
+   ``--lp-start warm`` seeds every re-solve with the previous LP's tight cuts (T7.4).
 2. ``solve``: solve every snapshot's shrunk graph exactly (``--solver gurobi`` by default; the
    shrunk graphs have up to 90 vertices). The original cut value is shrunk optimum + offset.
    Results that are not proven optimal are logged with their bound and retried by later runs.
 3. ``report``: approximation ratios r = cut / C_max per density, method and k, using the current
    C_max in the instance files (fill those first: ``make_instances.py --solver gurobi --er-mip
    0.1 0.15 0.2``). Where C_max is still unknown it reports a certified bracket instead (T7.6):
-   cut / min(SDP bound, LP bound) <= r <= cut / best cut known. Writes the curves CSV, the
+   cut / min(SDP bound, MIP bound) <= r <= cut / best cut known. Writes the curves CSV, the
    Fig. 6 plot, and checks the paper's crossover points (T7.5).
 
 Examples::
@@ -46,11 +47,16 @@ K_GRID = list(range(10, 100, 10))
 OUT = RESULTS_DIR / "fig6"
 
 
-def graphs(densities: list[str], per_density: int | None) -> list[str]:
+def graphs(densities: list[str], per_density: int | None, skip: int = 0) -> list[str]:
+    """The first ``per_density`` graphs of each density (all if None), minus the first ``skip``.
+
+    ``skip`` lets two machines split the work, e.g. ``--per-density 1`` on one and
+    ``--skip 1`` on the other.
+    """
     out = []
     for p in densities:
         names = list_instances(f"er100/p{p}")
-        out += names[:per_density] if per_density else names
+        out += (names[:per_density] if per_density else names)[skip:]
     return out
 
 
@@ -60,10 +66,11 @@ def density_of(name: str) -> str:
 
 
 # ---------------------------------------------------------------- phase 1: shrink (+ GW)
-def shrink_task(name: str, method: str, ks: list[int], out_dir: str) -> dict:
+def shrink_task(name: str, method: str, ks: list[int], out_dir: str,
+                lp_start: str = "cold") -> dict:
     """Run one iterative shrinking pass and save the snapshots (worker process)."""
     from qshrink.rqaoa import rqaoa_shrink
-    from qshrink.shrinking import lp_correlations, shrink_iteratively
+    from qshrink.shrinking import WarmLPCorrelations, lp_correlations, shrink_iteratively
 
     inst = load_instance(name)
     wanted = set(ks)
@@ -79,8 +86,11 @@ def shrink_task(name: str, method: str, ks: list[int], out_dir: str) -> dict:
                         "merges": [list(m) for m in sh.merges], "seconds_so_far": stamps[k]}
 
     kmax = min(max(ks), inst.n - 2)
+    extra: dict = {}
     if method == "lp_resolve":
-        shrink_iteratively(inst, lp_correlations, kmax, on_step=keep)
+        corr = WarmLPCorrelations() if lp_start == "warm" else lp_correlations
+        shrink_iteratively(inst, corr, kmax, on_step=keep)
+        extra["lp_start"] = lp_start
     elif method == "rqaoa":
         rqaoa_shrink(inst, kmax, on_step=keep)
     else:
@@ -91,7 +101,7 @@ def shrink_task(name: str, method: str, ks: list[int], out_dir: str) -> dict:
                                 "snapshots": [snaps[k] for k in sorted(snaps)]}),
                     encoding="utf-8")
     return {"instance": name, "method": method, "k": -1, "seconds": time.perf_counter() - t0,
-            "snapshot_file": path.name, "ks": sorted(snaps)}
+            "snapshot_file": path.name, "ks": sorted(snaps), **extra}
 
 
 def gw_task(name: str, hyperplanes: int, seed: int) -> dict:
@@ -122,12 +132,13 @@ def run_pool(tasks: list[tuple], workers: int, log: RunLog) -> None:
 
 def phase_shrink(args) -> None:
     log = RunLog(args.out / "shrink.jsonl", ("instance", "method"), experiment="fig6_shrink")
-    names = graphs(args.densities, args.per_density)
+    names = graphs(args.densities, args.per_density, args.skip)
     tasks = []
     for name in names:
         for method in args.methods:
             if not log.done(instance=name, method=method):
-                tasks.append((shrink_task, name, method, args.ks, str(args.out / "shrunk")))
+                tasks.append((shrink_task, name, method, args.ks, str(args.out / "shrunk"),
+                              args.lp_start))
         if "gw" in args.methods_extra and not log.done(instance=name, method="gw"):
             tasks.append((gw_task, name, args.hyperplanes, args.seed))
     print(f"shrink: {len(names)} graphs x {args.methods} (+GW): {len(tasks)} task(s) to do")
@@ -156,7 +167,7 @@ def phase_solve(args) -> None:
                  experiment="fig6_solve")
     proven = {(r["instance"], r["method"], r["k"]) for r in log.rows() if r["optimal"]}
     tasks = []
-    for name in graphs(args.densities, args.per_density):
+    for name in graphs(args.densities, args.per_density, args.skip):
         for method in args.methods:
             path = args.out / "shrunk" / f"{name}__{method}.json"
             if not path.exists():
@@ -221,8 +232,13 @@ def phase_report(args) -> None:
         known = [r["value"] for (n, _, _), r in best.items() if n == name]
         if name in gw:
             known.append(gw[name]["best_cut"])
-        lower = max(known) if known else None
-        upper = gw[name]["sdp_bound"] if name in gw else None
+        # Certified bracket on C_max: best cut known / MIP incumbent <= C_max <= SDP / MIP bound.
+        mip = inst.metadata.get("cmax_bounds") or [None, None]
+        lows = [v for v in [*known, mip[0]] if v is not None]
+        ups = [v for v in [gw[name]["sdp_bound"] if name in gw else None, mip[1]]
+               if v is not None]
+        lower = max(lows) if lows else None
+        upper = min(ups) if ups else None
         cmax = inst.cmax
         if cmax is None:
             missing_cmax.add(name)
@@ -297,10 +313,16 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("phase", choices=["shrink", "solve", "report"])
     ap.add_argument("--densities", nargs="*", default=DENSITIES, choices=DENSITIES)
     ap.add_argument("--per-density", type=int, default=None, help="first N graphs per density")
+    ap.add_argument("--skip", type=int, default=0,
+                    help="shrink/solve: leave out the first N graphs per density (report: ignored)")
     ap.add_argument("--methods", nargs="*", default=METHODS, choices=METHODS)
     ap.add_argument("--no-gw", dest="methods_extra", action="store_const", const=[],
                     default=["gw"])
     ap.add_argument("--ks", type=int, nargs="*", default=K_GRID)
+    ap.add_argument("--lp-start", choices=["cold", "warm"], default="cold",
+                    help="lp_resolve: solve every LP from scratch (reference) or seed it with the "
+                         "previous LP's tight triangle cuts (~7x faster per solve; may pick a "
+                         "different optimal LP vertex, see docs/FIG6_WARM_START.md)")
     ap.add_argument("--hyperplanes", type=int, default=1000)
     ap.add_argument("--seed", type=int, default=2024)
     ap.add_argument("--solver", choices=["gurobi", "highs"], default="gurobi")

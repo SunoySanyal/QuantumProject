@@ -273,3 +273,77 @@ def test_gurobi_cut_solver_matches_brute_force():
     except gp.GurobiError as exc:
         pytest.skip(f"no usable Gurobi licence: {exc}")
     assert r.optimal and r.value == pytest.approx(solve_brute_force(inst).value)
+
+
+# ---------------------------------------------------------------- T7.4 warm-started LP shrinking
+def _row_value(row, X):
+    """lhs - rhs of one triangle inequality row (i, j, k, pattern) at X."""
+    from qshrink.relaxation import _PATTERNS, _RHS
+
+    i, j, k, p = row
+    return float(_PATTERNS[p] @ [X[i, j], X[j, k], X[i, k]] - _RHS[p])
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_map_cuts_is_the_substitution(seed):
+    """A mapped row evaluated at X_new equals the original row at the pulled-back X_old."""
+    from qshrink.relaxation import map_cuts
+
+    rng = np.random.default_rng(seed)
+    n_old, n_new = 9, 6
+    label = np.concatenate([np.arange(n_new), rng.integers(0, n_new, n_old - n_new)])
+    rng.shuffle(label)
+    flip = rng.integers(0, 2, n_old)
+    Xn = rng.random((n_new, n_new))
+    Xn = np.triu(Xn, 1) + np.triu(Xn, 1).T
+    f = flip[:, None] ^ flip[None, :]
+    Xo = np.where(f == 1, 1 - Xn[np.ix_(label, label)], Xn[np.ix_(label, label)])
+    for i, j, k in itertools.combinations(range(n_old), 3):
+        for p in range(4):
+            out = map_cuts(np.array([[i, j, k, p]]), label, flip)
+            if len({label[i], label[j], label[k]}) < 3:
+                assert len(out) == 0
+            else:
+                assert len(out) == 1
+                assert _row_value(out[0], Xn) == pytest.approx(_row_value((i, j, k, p), Xo))
+
+
+def test_initial_cuts_do_not_change_the_bound():
+    inst = random_instance(14, p=0.7, seed=3)
+    cold = solve_cycle_relaxation(inst)
+    warm = solve_cycle_relaxation(inst, initial_cuts=cold.tight_cuts())
+    assert warm.bound == pytest.approx(cold.bound, abs=1e-7)
+    assert warm.rounds <= cold.rounds
+    assert cold.tight.sum() <= cold.n_cuts
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_warm_lp_shrinking_matches_cold_bounds_and_is_valid(seed):
+    """Every warm-started LP has the cold LP's optimum on the same shrunk graph."""
+    from qshrink.shrinking import WarmLPCorrelations
+
+    inst = random_instance(16, p=0.5, seed=10 + seed)
+    w = WarmLPCorrelations()
+    steps = []
+    s = shrink_iteratively(inst, w, 10, on_step=steps.append)
+    graphs = [inst] + [st.graph for st in steps[:-1]]  # the graph each LP was solved on
+    assert len(w.history) == 10 and all(h["seeded"] > 0 for h in w.history[1:])
+    for g, h in zip(graphs, w.history, strict=True):
+        assert h["bound"] == pytest.approx(solve_cycle_relaxation(g).bound, abs=1e-6)
+    best = solve_brute_force(s.graph)
+    assert inst.cut_value(s.unshrink(best.x)) == pytest.approx(best.value + s.offset)
+
+
+def test_warm_lp_shrinking_equals_cold_when_lp_is_nondegenerate():
+    """On a planar grid with generic weights the LP optimum is a unique integral cut, so warm
+    and cold re-solves give the same correlations and the same merge order."""
+    from qshrink.shrinking import WarmLPCorrelations
+
+    g = nx.grid_2d_graph(3, 4)
+    rng = np.random.default_rng(5)
+    for u, v in g.edges:
+        g[u][v]["weight"] = rng.normal()
+    inst = Instance.from_graph("grid", g)
+    cold = shrink_iteratively(inst, lp_correlations, 9)
+    warm = shrink_iteratively(inst, WarmLPCorrelations(), 9)
+    assert warm.merges == cold.merges and warm.offset == pytest.approx(cold.offset)

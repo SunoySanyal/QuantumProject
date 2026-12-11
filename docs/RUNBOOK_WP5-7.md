@@ -53,6 +53,7 @@ about a third. Output: `data/results/table2/runs.jsonl`, `table2.csv`, `fig5_cur
 | Step | Command | Notes |
 |---|---|---|
 | shrink + GW (T7.1–T7.3) | `python scripts/exp_fig6.py shrink --workers 6` | the long part: LP re-solved after every merge (up to 90×/graph). Time one graph first: `--densities 0.05 --per-density 1` |
+| faster shrink (T7.4) | `python scripts/exp_fig6.py shrink --lp-start warm --skip 1 --per-density 2` | warm-started LP re-solves, ~5x faster, different but equally valid merge order (docs/FIG6_WARM_START.md). `--skip N` leaves out the first N graphs per density, to split graphs between machines |
 | exact solves | `python scripts/exp_fig6.py solve --solver gurobi --workers 4` | up to 720 solves of ≤ 90-vertex graphs, 600 s limit each; unproven ones are retried on the next run |
 | report (T7.5, T7.6) | `python scripts/exp_fig6.py report` | uses the C_max from step 0; where C_max is unknown it prints an SDP bracket instead |
 

@@ -169,6 +169,23 @@ def reuse_cached(inst: Instance, folder: Path) -> bool:
     return True
 
 
+def keep_stored(inst: Instance, folder: Path) -> bool:
+    """Copy cmax/cmin, their source and any stored bounds from an existing file with identical
+    edges, proven or not. True if there was such a file with anything computed in it."""
+    path = folder / f"{inst.name}.json"
+    if not path.exists():
+        return False
+    old = load_instance(path)
+    if old.edges != inst.edges:
+        return False
+    bounds = {k: v for k, v in old.metadata.items() if k.endswith("_bounds")}
+    if old.cmax is None and not bounds:
+        return False
+    inst.cmax, inst.cmin, inst.cmax_source = old.cmax, old.cmin, old.cmax_source
+    inst.metadata.update(bounds)
+    return True
+
+
 def _fmt(v) -> str:
     if v is None or v == "":
         return "–"
@@ -239,8 +256,12 @@ def main() -> None:
             if inst.n <= BRUTE_FORCE_MAX_N:
                 inst.solve_brute_force()
             elif set_name.startswith("er100") and inst.metadata["density"] not in args.er_mip:
-                inst.cmin = 0.0
-                inst.cmax_source = "cmin: empty cut (unit weights); cmax: not computed"
+                # Not requested this run: keep whatever an earlier run stored (proven values or
+                # bounds) instead of resetting it, so runs for different densities don't undo
+                # each other.
+                if not keep_stored(inst, INSTANCES_DIR / set_name):
+                    inst.cmin = 0.0
+                    inst.cmax_source = "cmin: empty cut (unit weights); cmax: not computed"
             elif not args.recompute and reuse_cached(inst, INSTANCES_DIR / set_name):
                 pass
             elif args.mip_time_limit > 0:

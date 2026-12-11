@@ -103,7 +103,7 @@ def test_table2_columns():
 
 def test_exp_fig6_phases(tmp_path, monkeypatch):
     mod = load_script("exp_fig6")
-    monkeypatch.setattr(mod, "graphs", lambda densities, per_density: ["k10n"])
+    monkeypatch.setattr(mod, "graphs", lambda *a: ["k10n"])
     common = ["--ks", "2", "4", "6", "--out", str(tmp_path), "--out-fig", str(tmp_path / "f6.pdf")]
     mod.main(["shrink", *common, "--hyperplanes", "50"])
     mod.main(["solve", *common, "--solver", "highs"])
@@ -116,3 +116,15 @@ def test_exp_fig6_phases(tmp_path, monkeypatch):
     assert all(0 < v <= 1 + 1e-9 for v in lp.values()) and cmax
     assert {r["method"] for r in rows} == {"lp_resolve", "rqaoa", "gw"}
     assert (tmp_path / "f6.pdf").exists()
+
+
+def test_exp_fig6_warm_start_row(tmp_path, monkeypatch):
+    mod = load_script("exp_fig6")
+    monkeypatch.setattr(mod, "graphs", lambda *a: ["k10n"])
+    mod.main(["shrink", "--ks", "2", "4", "--methods", "lp_resolve", "--no-gw",
+              "--lp-start", "warm", "--out", str(tmp_path)])
+    row = [json.loads(x) for x in (tmp_path / "shrink.jsonl").read_text().splitlines()][-1]
+    assert row["lp_start"] == "warm" and row["ks"] == [2, 4]
+    snap = json.loads((tmp_path / "shrunk" / "k10n__lp_resolve.json").read_text())
+    assert set(snap) == {"instance", "method", "snapshots"}
+    assert set(snap["snapshots"][0]) == {"k", "graph", "offset", "merges", "seconds_so_far"}

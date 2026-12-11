@@ -170,8 +170,11 @@ def shrink_iteratively(
     instance to its k×k correlation matrix (cycle relaxation, or QAOA's <Z_u Z_v>). With
     ``edges_only`` only pairs joined by an edge of the current graph are candidates (RQAOA).
     ``on_step`` is called with the current :class:`Shrunk` after every merge, so one pass to
-    ``num_shrunk`` also yields every smaller k (used by the Fig. 6 sweep).
+    ``num_shrunk`` also yields every smaller k (used by the Fig. 6 sweep). If ``correlations``
+    has an ``on_merge(previous, current)`` method (e.g. :class:`WarmLPCorrelations`), it is
+    called after every merge, before ``on_step``.
     """
+    on_merge = getattr(correlations, "on_merge", None)
     uf = ParityUnionFind(inst.n)
     merges: list[tuple[int, int, int]] = []
     current = build_shrunk(inst, uf, merges)
@@ -201,7 +204,9 @@ def shrink_iteratively(
         d = int(s == -1) ^ int(current.parity[ou]) ^ int(current.parity[ov])
         uf.union(ou, ov, different=d)
         merges.append((ou, ov, 1 - 2 * d))  # sigma between the two original vertices
-        current = build_shrunk(inst, uf, merges)
+        previous, current = current, build_shrunk(inst, uf, merges)
+        if on_merge is not None:
+            on_merge(previous, current)
         if on_step is not None:
             on_step(current)
     return current
@@ -226,3 +231,51 @@ def lp_correlations(inst: Instance, **kwargs) -> np.ndarray:
     from qshrink.relaxation import solve_cycle_relaxation
 
     return solve_cycle_relaxation(inst, **kwargs).correlations()
+
+
+def vertex_map(previous: Shrunk, current: Shrunk) -> tuple[np.ndarray, np.ndarray]:
+    """Map the vertices of one shrunk graph onto a later one of the same original graph.
+
+    Returns ``(label, flip)``: previous vertex ``a`` is part of current vertex ``label[a]`` and
+    ``x'_a = x''_label[a] XOR flip[a]``.
+    """
+    _, first = np.unique(previous.root_of, return_index=True)  # one original vertex per label
+    label = current.root_of[first]
+    flip = previous.parity[first] ^ current.parity[first]
+    return label, flip
+
+
+class WarmLPCorrelations:
+    """Cycle-relaxation correlations for :func:`shrink_iteratively`, warm-started across merges.
+
+    Same correlations as :func:`lp_correlations`, but after each merge the triangle
+    inequalities that were tight at the previous optimum are mapped onto the merged graph and
+    put into the next LP from the start, so separation only has to find the newly violated
+    ones. The optimum *value* is unchanged; on a degenerate LP the optimal vertex (and so the
+    correlations) can differ from a cold solve. ``history`` records one dict per solve.
+    """
+
+    def __init__(self, **kwargs):
+        self.kwargs = kwargs
+        self.seed: np.ndarray | None = None
+        self.last = None
+        self.history: list[dict] = []
+
+    def __call__(self, inst: Instance) -> np.ndarray:
+        from qshrink.relaxation import solve_cycle_relaxation
+
+        res = solve_cycle_relaxation(inst, initial_cuts=self.seed, **self.kwargs)
+        self.history.append({"n": inst.n, "seeded": 0 if self.seed is None else len(self.seed),
+                             "cuts": res.n_cuts, "rounds": res.rounds,
+                             "seconds": res.seconds, "bound": res.bound})
+        self.last = res
+        return res.correlations()
+
+    def on_merge(self, previous: Shrunk, current: Shrunk) -> None:
+        from qshrink.relaxation import map_cuts
+
+        if self.last is None:
+            self.seed = None
+            return
+        label, flip = vertex_map(previous, current)
+        self.seed = map_cuts(self.last.tight_cuts(), label, flip)
