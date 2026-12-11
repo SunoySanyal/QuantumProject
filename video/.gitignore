@@ -1,0 +1,6 @@
+.venv/
+media/
+build/
+audio/*.wav
+*_preview.*
+__pycache__/

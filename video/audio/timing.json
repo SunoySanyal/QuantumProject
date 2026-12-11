@@ -1,0 +1,527 @@
+{
+ "i1": {
+  "duration": 18.41,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 1.3369791,
+    "text": "Here is a puzzle."
+   },
+   {
+    "start": 1.2869791,
+    "end": 9.4250001,
+    "text": "You have a network of a hundred nodes, and you want to split it into two teams, so that as much connection weight as possible runs between the teams."
+   },
+   {
+    "start": 9.4250002,
+    "end": 18.3963545,
+    "text": "A quantum computer can attack this kind of problem, but it needs one qubit per node, and a hundred well-behaved qubits is still a lot to ask of today's hardware."
+   }
+  ]
+ },
+ "i2": {
+  "duration": 23.9,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 5.8291667,
+    "text": "The paper we reproduced, by Wagner, N\u00fcsslein and Liers, has a clever answer."
+   },
+   {
+    "start": 5.7791667,
+    "end": 12.6541668,
+    "text": "Let classical integer programming do the heavy lifting first, and shrink the problem until it fits on a handful of qubits."
+   },
+   {
+    "start": 12.6541669,
+    "end": 22.3026046,
+    "text": "On a real IBM quantum computer, a hundred-vertex problem, shrunk to six qubits, still reached ninety-six to ninety-eight percent of the best possible answer."
+   },
+   {
+    "start": 22.3026046,
+    "end": 23.8911463,
+    "text": "Let's see how that works."
+   }
+  ]
+ },
+ "m1": {
+  "duration": 14.26,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 3.06875,
+    "text": "Start with the problem itself, called MaxCut."
+   },
+   {
+    "start": 3.01875,
+    "end": 8.0968751,
+    "text": "Here is a small graph: six vertices on a grid, joined by seven edges."
+   },
+   {
+    "start": 8.0968751,
+    "end": 9.6593751,
+    "text": "Every edge has a weight."
+   },
+   {
+    "start": 9.6593752,
+    "end": 14.2427086,
+    "text": "The solid edges are worth plus one, and the dashed edges are worth minus one."
+   }
+  ]
+ },
+ "m2": {
+  "duration": 16.15,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 5.0218751,
+    "text": "A cut colors every vertex with one of two colors, say blue or yellow."
+   },
+   {
+    "start": 4.9718751,
+    "end": 11.1958335,
+    "text": "An edge is cut when its two ends get different colors, and the value of the cut is the total weight of the cut edges."
+   },
+   {
+    "start": 11.1958335,
+    "end": 16.1437502,
+    "text": "So positive edges want to be cut, and negative edges want their ends to stay together."
+   }
+  ]
+ },
+ "m3": {
+  "duration": 29.06,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 5.2432292,
+    "text": "With six vertices there are only sixty-four colorings, so we can simply try them all."
+   },
+   {
+    "start": 5.1932292,
+    "end": 10.1020834,
+    "text": "The best colorings score two, for example putting vertex three alone on its side."
+   },
+   {
+    "start": 10.1020835,
+    "end": 13.734896,
+    "text": "But the number of colorings doubles with every vertex you add."
+   },
+   {
+    "start": 13.7348961,
+    "end": 19.138542,
+    "text": "At a hundred vertices it is around ten to the thirty, and in general MaxCut is NP-hard."
+   },
+   {
+    "start": 19.138542,
+    "end": 29.0473963,
+    "text": "It is also equivalent to QUBO, quadratic unconstrained binary optimization, so a good MaxCut method solves a huge family of yes-or-no decision problems."
+   }
+  ]
+ },
+ "q1": {
+  "duration": 17.81,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 5.4385417,
+    "text": "Now for the quantum part: QAOA, the Quantum Approximate Optimization Algorithm."
+   },
+   {
+    "start": 5.3885417,
+    "end": 7.6020834,
+    "text": "Give every vertex its own qubit."
+   },
+   {
+    "start": 7.6020835,
+    "end": 12.7192711,
+    "text": "Measuring the six qubits produces six bits, and six bits are exactly a coloring."
+   },
+   {
+    "start": 12.7192711,
+    "end": 17.7843753,
+    "text": "So the goal is to prepare a quantum state which, when measured, tends to give good cuts."
+   }
+  ]
+ },
+ "q2": {
+  "duration": 18.22,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 2.2354167,
+    "text": "We begin in perfect ignorance."
+   },
+   {
+    "start": 2.1854167,
+    "end": 7.6671876,
+    "text": "A Hadamard gate on every qubit puts all sixty-four colorings into an equal superposition."
+   },
+   {
+    "start": 7.6671876,
+    "end": 12.3677085,
+    "text": "Each bar here is the probability of one coloring, sorted by its cut value."
+   },
+   {
+    "start": 12.3677086,
+    "end": 18.201042,
+    "text": "Right now they are all the same height, so measuring is no better than flipping a coin for every vertex."
+   }
+  ]
+ },
+ "q3": {
+  "duration": 19.61,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 2.13125,
+    "text": "Step one is the cost layer."
+   },
+   {
+    "start": 2.08125,
+    "end": 12.0421877,
+    "text": "For every edge we apply a two-qubit rotation, and the combined effect is that each coloring picks up a phase proportional to its own cut value, times an angle gamma."
+   },
+   {
+    "start": 12.0421877,
+    "end": 14.4770835,
+    "text": "The probabilities do not change yet."
+   },
+   {
+    "start": 14.4770836,
+    "end": 19.5942712,
+    "text": "Only these hidden arrows turn, and the better the cut, the further its arrow turns."
+   }
+  ]
+ },
+ "q4": {
+  "duration": 17.16,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 4.8265626,
+    "text": "Step two is the mixer, a rotation by an angle beta on every qubit."
+   },
+   {
+    "start": 4.7765626,
+    "end": 7.5760418,
+    "text": "It lets the colorings interfere with one another."
+   },
+   {
+    "start": 7.5760418,
+    "end": 14.6203127,
+    "text": "Because their phases now encode their cut values, the interference is constructive for good cuts and destructive for bad ones."
+   },
+   {
+    "start": 14.6203128,
+    "end": 17.1463545,
+    "text": "Watch the probability flow to the right."
+   }
+  ]
+ },
+ "q5": {
+  "duration": 20.16,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 6.1156251,
+    "text": "That is depth-one QAOA: Hadamards, one cost layer, one mixer, and a measurement."
+   },
+   {
+    "start": 6.0656251,
+    "end": 12.6020835,
+    "text": "The expected cut climbs from minus one half, the coin-flip average, to about one point zero five."
+   },
+   {
+    "start": 12.6020836,
+    "end": 20.1411462,
+    "text": "That is not perfect, but it is clearly biased toward good answers, and we can sample it many times and keep the best cut we see."
+   }
+  ]
+ },
+ "p1": {
+  "duration": 21.26,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 1.9489583,
+    "text": "But which angles should we use?"
+   },
+   {
+    "start": 1.8989583,
+    "end": 9.5942709,
+    "text": "The quality depends on gamma and beta, and here is the whole landscape for our graph, where brighter means a higher expected cut."
+   },
+   {
+    "start": 9.594271,
+    "end": 15.6619794,
+    "text": "The usual approach is a grid search: run the quantum computer at every grid point and keep the best."
+   },
+   {
+    "start": 15.6619795,
+    "end": 21.2609379,
+    "text": "On the paper's grid, that is two hundred and fifty-six circuits, just to choose two numbers."
+   }
+  ]
+ },
+ "p2": {
+  "duration": 26.14,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 5.7250001,
+    "text": "The paper's key theoretical result is a closed formula for the depth-one expectation value."
+   },
+   {
+    "start": 5.6750001,
+    "end": 15.1151044,
+    "text": "On a regular, triangle-free graph with weights plus or minus a, beta only enters through sine of four beta, which peaks at beta equals pi over eight."
+   },
+   {
+    "start": 15.1151045,
+    "end": 19.3208337,
+    "text": "Gamma enters through sine times cosine to the power d minus one."
+   },
+   {
+    "start": 19.3208337,
+    "end": 26.104688,
+    "text": "Setting the derivative to zero gives gamma equals one over a, times the arctangent of one over root d minus one."
+   }
+  ]
+ },
+ "p3": {
+  "duration": 26.11,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 5.2302084,
+    "text": "For a general graph, the paper simply plugs in the average weight and the average degree."
+   },
+   {
+    "start": 5.1802084,
+    "end": 8.1359376,
+    "text": "One formula, one circuit, no search."
+   },
+   {
+    "start": 8.1359376,
+    "end": 16.5473961,
+    "text": "On our grid graph the formula's star lands right next to the best grid point, and even scores slightly higher, because it is not stuck on the grid."
+   },
+   {
+    "start": 16.5473962,
+    "end": 26.104688,
+    "text": "On six test graphs run on R P I's IBM machine, the formula stayed within ten percent of the grid optimum, inside the paper's thirteen percent bound."
+   }
+  ]
+ },
+ "l1": {
+  "duration": 30.77,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 5.1651042,
+    "text": "Now the second big idea: shrink the graph before the quantum computer ever sees it."
+   },
+   {
+    "start": 5.1151042,
+    "end": 8.4093751,
+    "text": "To decide what to shrink, we solve a linear program."
+   },
+   {
+    "start": 8.4093751,
+    "end": 14.7114585,
+    "text": "For every pair of vertices, let x be one if they are on opposite sides, and zero if they are on the same side."
+   },
+   {
+    "start": 14.7114586,
+    "end": 22.4067712,
+    "text": "A real cut obeys a triangle rule: around any triangle, the number of split pairs is even, either zero or two."
+   },
+   {
+    "start": 22.4067713,
+    "end": 30.7401048,
+    "text": "Writing these rules as linear inequalities, and letting x take any value between zero and one, gives the cycle relaxation."
+   }
+  ]
+ },
+ "l2": {
+  "duration": 15.41,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 2.5479167,
+    "text": "Picture the real cuts as corner points."
+   },
+   {
+    "start": 2.4979167,
+    "end": 11.3390627,
+    "text": "The relaxation is a polytope that contains all of them, and linear programming finds its best point quickly, giving an upper bound on the true maximum."
+   },
+   {
+    "start": 11.3390627,
+    "end": 15.3885419,
+    "text": "When that best point is itself a corner, the relaxation is tight."
+   }
+  ]
+ },
+ "l3": {
+  "duration": 19.8,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 14.0843753,
+    "text": "From the solution we read off a correlation for each pair: b equals one minus two x. Plus one means surely the same side, minus one means surely opposite sides, and values near zero mean the program is unsure."
+   },
+   {
+    "start": 14.0343753,
+    "end": 19.7765629,
+    "text": "On our graph it is confident about every pair: vertex three sits opposite everyone else."
+   }
+  ]
+ },
+ "s1": {
+  "duration": 17.02,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 2.8734375,
+    "text": "Shrinking uses the most confident pairs."
+   },
+   {
+    "start": 2.8234375,
+    "end": 10.8052085,
+    "text": "Take the pair with the largest correlation in absolute value, and merge the two vertices into one, which fixes their relative sides."
+   },
+   {
+    "start": 10.8052085,
+    "end": 16.9901044,
+    "text": "Their edges to other vertices are added together, with the sign flipped if the two were meant to be on opposite sides."
+   }
+  ]
+ },
+ "s2": {
+  "duration": 11.26,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 1.2848958,
+    "text": "Then repeat."
+   },
+   {
+    "start": 1.2348958,
+    "end": 4.659375,
+    "text": "After three merges our six vertices have become three."
+   },
+   {
+    "start": 4.6593751,
+    "end": 11.234896,
+    "text": "QAOA now needs three qubits instead of six, and a much shorter circuit, which on noisy hardware matters a lot."
+   }
+  ]
+ },
+ "s3": {
+  "duration": 16.42,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 9.5921877,
+    "text": "Run QAOA on the small graph, take each measured sample, and unshrink it: every merged vertex simply copies, or flips, the color of its partner."
+   },
+   {
+    "start": 9.5421877,
+    "end": 13.7739586,
+    "text": "Here we recover the optimal cut of the original graph, with value two."
+   },
+   {
+    "start": 13.7739586,
+    "end": 16.3911461,
+    "text": "Only one step of this pipeline was quantum."
+   }
+  ]
+ },
+ "r1": {
+  "duration": 26.93,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 1.9229167,
+    "text": "Does it work on real hardware?"
+   },
+   {
+    "start": 1.8729167,
+    "end": 7.5890626,
+    "text": "Here is a three-by-three grid, run on IBM's one hundred and twenty qubit machine at R P I."
+   },
+   {
+    "start": 7.5890626,
+    "end": 10.6229168,
+    "text": "Along the bottom is how many vertices we shrink."
+   },
+   {
+    "start": 10.6229169,
+    "end": 16.6776045,
+    "text": "With LP shrinking, the approximation ratio climbs from sixty-eight percent all the way to one hundred."
+   },
+   {
+    "start": 16.6776045,
+    "end": 26.9119797,
+    "text": "Shrinking random pairs instead stays flat, or gets worse, because a random merge can force two vertices onto the wrong sides, and then the best cut is gone for good."
+   }
+  ]
+ },
+ "r2": {
+  "duration": 15.24,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 8.6416668,
+    "text": "And on the paper's own hundred-vertex benchmark instances, shrunk down to just six qubits, the hardware reached ninety-six to ninety-eight percent."
+   },
+   {
+    "start": 8.5916668,
+    "end": 15.2192711,
+    "text": "In our reproduction, six of the seven claims we tested held up, three of them on newer hardware than the paper used."
+   }
+  ]
+ },
+ "t1": {
+  "duration": 16.25,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 2.1052083,
+    "text": "The bigger lesson is a pattern."
+   },
+   {
+    "start": 2.0552083,
+    "end": 5.440625,
+    "text": "Relax the hard problem into something cheap and classical."
+   },
+   {
+    "start": 5.4406251,
+    "end": 8.4614585,
+    "text": "Fix whatever the relaxation is confident about."
+   },
+   {
+    "start": 8.4614585,
+    "end": 14.5682294,
+    "text": "Hand only the small, uncertain core to the scarce and expensive solver, here a quantum computer."
+   },
+   {
+    "start": 14.5682294,
+    "end": 16.2348961,
+    "text": "Then map the answer back."
+   }
+  ]
+ },
+ "t2": {
+  "duration": 4.25,
+  "cues": [
+   {
+    "start": 0.1,
+    "end": 4.2796875,
+    "text": "Let integer programming shrink the problem, and a few qubits are enough."
+   }
+  ]
+ }
+}

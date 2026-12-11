@@ -1,0 +1,327 @@
+1
+00:00:00,100 --> 00:00:01,337
+Here is a puzzle.
+
+2
+00:00:01,287 --> 00:00:09,425
+You have a network of a hundred nodes, and you want to split it into two teams, so that as much connection weight as possible runs between the teams.
+
+3
+00:00:09,425 --> 00:00:18,396
+A quantum computer can attack this kind of problem, but it needs one qubit per node, and a hundred well-behaved qubits is still a lot to ask of today's hardware.
+
+4
+00:00:18,833 --> 00:00:24,563
+The paper we reproduced, by Wagner, Nüsslein and Liers, has a clever answer.
+
+5
+00:00:24,513 --> 00:00:31,388
+Let classical integer programming do the heavy lifting first, and shrink the problem until it fits on a handful of qubits.
+
+6
+00:00:31,388 --> 00:00:41,036
+On a real IBM quantum computer, a hundred-vertex problem, shrunk to six qubits, still reached ninety-six to ninety-eight percent of the best possible answer.
+
+7
+00:00:41,036 --> 00:00:42,624
+Let's see how that works.
+
+8
+00:00:44,070 --> 00:00:47,039
+Start with the problem itself, called MaxCut.
+
+9
+00:00:46,989 --> 00:00:52,067
+Here is a small graph: six vertices on a grid, joined by seven edges.
+
+10
+00:00:52,067 --> 00:00:53,629
+Every edge has a weight.
+
+11
+00:00:53,629 --> 00:00:58,213
+The solid edges are worth plus one, and the dashed edges are worth minus one.
+
+12
+00:00:58,670 --> 00:01:03,592
+A cut colors every vertex with one of two colors, say blue or yellow.
+
+13
+00:01:03,542 --> 00:01:09,766
+An edge is cut when its two ends get different colors, and the value of the cut is the total weight of the cut edges.
+
+14
+00:01:09,766 --> 00:01:14,714
+So positive edges want to be cut, and negative edges want their ends to stay together.
+
+15
+00:01:15,137 --> 00:01:20,280
+With six vertices there are only sixty-four colorings, so we can simply try them all.
+
+16
+00:01:20,230 --> 00:01:25,139
+The best colorings score two, for example putting vertex three alone on its side.
+
+17
+00:01:25,139 --> 00:01:28,772
+But the number of colorings doubles with every vertex you add.
+
+18
+00:01:28,772 --> 00:01:34,175
+At a hundred vertices it is around ten to the thirty, and in general MaxCut is NP-hard.
+
+19
+00:01:34,175 --> 00:01:44,084
+It is also equivalent to QUBO, quadratic unconstrained binary optimization, so a good MaxCut method solves a huge family of yes-or-no decision problems.
+
+20
+00:01:45,540 --> 00:01:50,879
+Now for the quantum part: QAOA, the Quantum Approximate Optimization Algorithm.
+
+21
+00:01:50,829 --> 00:01:53,042
+Give every vertex its own qubit.
+
+22
+00:01:53,042 --> 00:01:58,159
+Measuring the six qubits produces six bits, and six bits are exactly a coloring.
+
+23
+00:01:58,159 --> 00:02:03,224
+So the goal is to prepare a quantum state which, when measured, tends to give good cuts.
+
+24
+00:02:03,673 --> 00:02:05,809
+We begin in perfect ignorance.
+
+25
+00:02:05,759 --> 00:02:11,241
+A Hadamard gate on every qubit puts all sixty-four colorings into an equal superposition.
+
+26
+00:02:11,241 --> 00:02:15,941
+Each bar here is the probability of one coloring, sorted by its cut value.
+
+27
+00:02:15,941 --> 00:02:21,774
+Right now they are all the same height, so measuring is no better than flipping a coin for every vertex.
+
+28
+00:02:22,240 --> 00:02:24,271
+Step one is the cost layer.
+
+29
+00:02:24,221 --> 00:02:34,182
+For every edge we apply a two-qubit rotation, and the combined effect is that each coloring picks up a phase proportional to its own cut value, times an angle gamma.
+
+30
+00:02:34,182 --> 00:02:36,617
+The probabilities do not change yet.
+
+31
+00:02:36,617 --> 00:02:41,734
+Only these hidden arrows turn, and the better the cut, the further its arrow turns.
+
+32
+00:02:42,173 --> 00:02:46,900
+Step two is the mixer, a rotation by an angle beta on every qubit.
+
+33
+00:02:46,850 --> 00:02:49,649
+It lets the colorings interfere with one another.
+
+34
+00:02:49,649 --> 00:02:56,694
+Because their phases now encode their cut values, the interference is constructive for good cuts and destructive for bad ones.
+
+35
+00:02:56,694 --> 00:02:59,220
+Watch the probability flow to the right.
+
+36
+00:02:59,673 --> 00:03:05,689
+That is depth-one QAOA: Hadamards, one cost layer, one mixer, and a measurement.
+
+37
+00:03:05,639 --> 00:03:12,175
+The expected cut climbs from minus one half, the coin-flip average, to about one point zero five.
+
+38
+00:03:12,175 --> 00:03:19,714
+That is not perfect, but it is clearly biased toward good answers, and we can sample it many times and keep the best cut we see.
+
+39
+00:03:21,170 --> 00:03:23,019
+But which angles should we use?
+
+40
+00:03:22,969 --> 00:03:30,664
+The quality depends on gamma and beta, and here is the whole landscape for our graph, where brighter means a higher expected cut.
+
+41
+00:03:30,664 --> 00:03:36,732
+The usual approach is a grid search: run the quantum computer at every grid point and keep the best.
+
+42
+00:03:36,732 --> 00:03:42,331
+On the paper's grid, that is two hundred and fifty-six circuits, just to choose two numbers.
+
+43
+00:03:42,770 --> 00:03:48,395
+The paper's key theoretical result is a closed formula for the depth-one expectation value.
+
+44
+00:03:48,345 --> 00:03:57,785
+On a regular, triangle-free graph with weights plus or minus a, beta only enters through sine of four beta, which peaks at beta equals pi over eight.
+
+45
+00:03:57,785 --> 00:04:01,991
+Gamma enters through sine times cosine to the power d minus one.
+
+46
+00:04:01,991 --> 00:04:08,775
+Setting the derivative to zero gives gamma equals one over a, times the arctangent of one over root d minus one.
+
+47
+00:04:09,237 --> 00:04:14,367
+For a general graph, the paper simply plugs in the average weight and the average degree.
+
+48
+00:04:14,317 --> 00:04:17,273
+One formula, one circuit, no search.
+
+49
+00:04:17,273 --> 00:04:25,684
+On our grid graph the formula's star lands right next to the best grid point, and even scores slightly higher, because it is not stuck on the grid.
+
+50
+00:04:25,684 --> 00:04:35,241
+On six test graphs run on R P I's IBM machine, the formula stayed within ten percent of the grid optimum, inside the paper's thirteen percent bound.
+
+51
+00:04:36,670 --> 00:04:41,735
+Now the second big idea: shrink the graph before the quantum computer ever sees it.
+
+52
+00:04:41,685 --> 00:04:44,979
+To decide what to shrink, we solve a linear program.
+
+53
+00:04:44,979 --> 00:04:51,281
+For every pair of vertices, let x be one if they are on opposite sides, and zero if they are on the same side.
+
+54
+00:04:51,281 --> 00:04:58,977
+A real cut obeys a triangle rule: around any triangle, the number of split pairs is even, either zero or two.
+
+55
+00:04:58,977 --> 00:05:07,310
+Writing these rules as linear inequalities, and letting x take any value between zero and one, gives the cycle relaxation.
+
+56
+00:05:07,770 --> 00:05:10,218
+Picture the real cuts as corner points.
+
+57
+00:05:10,168 --> 00:05:19,009
+The relaxation is a polytope that contains all of them, and linear programming finds its best point quickly, giving an upper bound on the true maximum.
+
+58
+00:05:19,009 --> 00:05:23,059
+When that best point is itself a corner, the relaxation is tight.
+
+59
+00:05:23,503 --> 00:05:37,488
+From the solution we read off a correlation for each pair: b equals one minus two x. Plus one means surely the same side, minus one means surely opposite sides, and values near zero mean the program is unsure.
+
+60
+00:05:37,438 --> 00:05:43,180
+On our graph it is confident about every pair: vertex three sits opposite everyone else.
+
+61
+00:05:44,640 --> 00:05:47,413
+Shrinking uses the most confident pairs.
+
+62
+00:05:47,363 --> 00:05:55,345
+Take the pair with the largest correlation in absolute value, and merge the two vertices into one, which fixes their relative sides.
+
+63
+00:05:55,345 --> 00:06:01,530
+Their edges to other vertices are added together, with the sign flipped if the two were meant to be on opposite sides.
+
+64
+00:06:02,007 --> 00:06:03,192
+Then repeat.
+
+65
+00:06:03,142 --> 00:06:06,566
+After three merges our six vertices have become three.
+
+66
+00:06:06,566 --> 00:06:13,142
+QAOA now needs three qubits instead of six, and a much shorter circuit, which on noisy hardware matters a lot.
+
+67
+00:06:13,607 --> 00:06:23,099
+Run QAOA on the small graph, take each measured sample, and unshrink it: every merged vertex simply copies, or flips, the color of its partner.
+
+68
+00:06:23,049 --> 00:06:27,281
+Here we recover the optimal cut of the original graph, with value two.
+
+69
+00:06:27,281 --> 00:06:29,898
+Only one step of this pipeline was quantum.
+
+70
+00:06:31,370 --> 00:06:33,193
+Does it work on real hardware?
+
+71
+00:06:33,143 --> 00:06:38,859
+Here is a three-by-three grid, run on IBM's one hundred and twenty qubit machine at R P I.
+
+72
+00:06:38,859 --> 00:06:41,893
+Along the bottom is how many vertices we shrink.
+
+73
+00:06:41,893 --> 00:06:47,948
+With LP shrinking, the approximation ratio climbs from sixty-eight percent all the way to one hundred.
+
+74
+00:06:47,948 --> 00:06:58,182
+Shrinking random pairs instead stays flat, or gets worse, because a random merge can force two vertices onto the wrong sides, and then the best cut is gone for good.
+
+75
+00:06:58,637 --> 00:07:07,178
+And on the paper's own hundred-vertex benchmark instances, shrunk down to just six qubits, the hardware reached ninety-six to ninety-eight percent.
+
+76
+00:07:07,128 --> 00:07:13,756
+In our reproduction, six of the seven claims we tested held up, three of them on newer hardware than the paper used.
+
+77
+00:07:15,200 --> 00:07:17,205
+The bigger lesson is a pattern.
+
+78
+00:07:17,155 --> 00:07:20,541
+Relax the hard problem into something cheap and classical.
+
+79
+00:07:20,541 --> 00:07:23,561
+Fix whatever the relaxation is confident about.
+
+80
+00:07:23,561 --> 00:07:29,668
+Hand only the small, uncertain core to the scarce and expensive solver, here a quantum computer.
+
+81
+00:07:29,668 --> 00:07:31,335
+Then map the answer back.
+
+82
+00:07:31,800 --> 00:07:35,980
+Let integer programming shrink the problem, and a few qubits are enough.
