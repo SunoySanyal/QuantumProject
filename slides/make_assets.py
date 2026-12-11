@@ -394,7 +394,7 @@ save(fig, 'backends.pdf')
 # cut / SDP bound <= r <= cut / best cut known (exp_fig6.py T7.6), because C_max is not known yet.
 F6 = RES / 'fig6'
 DENS = ['0.05', '0.1', '0.15', '0.2']
-DCOL = dict(zip(DENS, [RED, GRAY, PALE, LIGHT]))
+DCOL = dict(zip(DENS, [RED, GRAY, PALE, '#2f6db5']))  # p = 0.2 blue: not to be confused with p = 0.1 gray
 METH = [('lp_resolve', '-', 'o', 'LP shrinking (re-solved)'), ('rqaoa', '--', '^', 'RQAOA, depth 1'),
         ('gw', ':', None, 'Goemans–Williamson')]
 fig, ax = plt.subplots(figsize=(8.4, 3.9))
@@ -461,23 +461,31 @@ for (d, m), v in sorted(pts.items()):
     if not exact.all():
         # C_max unknown: r is only a certified range. Drawn as a band, never as a line.
         n_range += int((~exact).sum())
+        # Band filled lightly, both edges drawn in the method's own line style, so each band
+        # can be told apart and no line is implied inside it.
         kk = np.array([0, 90]) if m == 'gw' else k
-        ax.fill_between(kk, lo.mean() if m == 'gw' else lo, hi.mean() if m == 'gw' else hi,
-                        color=DCOL[d], alpha=.30, lw=0, hatch=None if m == 'gw' else '///')
+        l_, h_ = (np.full(2, lo.mean()), np.full(2, hi.mean())) if m == 'gw' else (lo, hi)
+        ax.fill_between(kk, l_, h_, color=DCOL[d], alpha=.10, lw=0)
+        for edge in (l_, h_):
+            ax.plot(kk, edge, ls=meth[1], marker=None if m == 'gw' else meth[2], ms=3.5,
+                    color=DCOL[d], lw=1.1, alpha=.85)
         continue
     if m == 'gw':
         ax.plot([0, 90], [lo.mean()] * 2, ls=':', color=DCOL[d], lw=2)
     else:
         ax.plot(k, lo, ls=meth[1], marker=meth[2], color=DCOL[d], lw=2)
 for d in DENS:
-    ax.plot([], [], color=DCOL[d], lw=6, label=f'p = {d}')
+    ax.plot([], [], color=DCOL[d], lw=6,
+            label=f'p = {d}' + (' (range)' if any(
+                pp == d and not np.isclose(lo_, hi_) for (pp, _), v in pts.items()
+                for _, lo_, hi_ in v) else ''))
 for m, ls, mk, lab in METH:
     ax.plot([], [], ls=ls, marker=mk, color=GRAY, lw=2, label=lab + ('' if any(mm == m for _, mm in pts) else ' (pending)'))
 ax.set_xlim(0, 92); ax.set_ylim(.88, 1.005); ax.set_xticks(range(0, 91, 10))
 ax.set_xlabel('shrunk vertices k (of 100)'); ax.set_ylabel('approximation ratio r')
 ax.legend(frameon=False, fontsize=9, ncol=4, loc='lower left')
 if n_range:
-    status += f'; shaded = C\\textsubscript{{max}} not proven, r only bracketed'
+    status += f'; p = 0.2: C\\textsubscript{{max}} not proven, so each method is a certified range (band between its two blue lines)'
 nums['FigSixNote'] = status
 nums['FigSixStatus'] = 'final' if status.startswith('final') else 'preliminary'
 save(fig, 'fig6.pdf')
