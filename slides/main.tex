@@ -95,7 +95,7 @@ LP / IP & Gurobi (HiGHS fallback) & Gurobi\\
 Noise model & FakeSherbrooke & ---\\\bottomrule
 \end{tabular}\small
 \par\medskip
-183 unit tests in CI\par
+195 unit tests in CI\par
 QPU retired $\Rightarrow$ hardware numbers \hl{cannot match exactly}
 \end{column}
 \end{columns}
@@ -201,15 +201,18 @@ t2g10 \textbf{beats} it (98 vs 96), ising is \textbf{below} it (96 vs 98)\par\me
 \begin{column}{.37\textwidth}
 \small
 \hl{The test}\par
-80 random graphs, 100 vertices, 4 densities: shrink k vertices, solve the rest exactly\par\medskip
-\hl{First graph (p = 0.05)}\par
-LP shrinking r = \textbf{1.00} at every k: \textbf{matches} the paper ($>$ 99.7\,\%)\par
-RQAOA 1.00 $\to$ 0.99: \textbf{above} the paper ($<$ 96.5\,\%)\par
-both beat Goemans--Williamson (0.95)\par\medskip
-\textbf{[TBD: other densities and all 80 graphs]}
+80 random graphs, n = 100: shrink k, solve the rest exactly (Gurobi)\par\medskip
+\hl{r at k = 90, p = 0.05 / 0.1 / 0.15}\par
+LP: \FigSixLPA{} / \FigSixLPB{} / \FigSixLPC\par
+RQAOA: \FigSixRQA{} / \FigSixRQB{} / \FigSixRQC\par
+GW: \FigSixGWA{} / \FigSixGWB{} / \FigSixGWC\par\medskip
+\hl{vs the paper}\par
+LP $\geq$ 99.7\,\%: \textbf{matches}\par
+RQAOA falls with k, but stays \textbf{above} the paper's 96.5\,\%\par
+p = 0.2: optimum not proven, shaded ranges
 \end{column}
 \end{columns}
-\source{One graph only, so not yet an average as in the paper. Exact solves with HiGHS; C$_{\max}$ = 191 proven. p = 0.1, 0.15: RQAOA solved for k $\geq$ 50, but C$_{\max}$ unknown, so not drawn. LP re-solved after every merge: 1.8\,h for one graph.}
+\source{\FigSixNote. LP re-solved after every merge, warm-started with the previous LP's tight cuts: 21\,min instead of 1.8\,h per graph. C$_{\max}$ proven with Gurobi for all 60 graphs with p $\leq$ 0.15.}
 \end{frame}
 
 % 12 | 8:00--8:45 | Jason
@@ -277,7 +280,7 @@ C3 & estimate close to grid search & \hl{reproduced}$^*$ & hardware 0.10 $\leq$ 
 C4 & LP shrinking + exact solver optimal & \hl{reproduced} & 100\,\% for every k\\
 C5 & shrinking raises r on hardware & \hl{reproduced} (qualitatively) & 0.99--1.00 at k = n$-$2\\
 C6 & 100 vertices: r $\geq$ 96\,\% & \hl{reproduced} & 96 / 98\,\% on 6 qubits\\
-C7 & LP vs RQAOA vs GW & \textbf{[TBD]} & first graph agrees\\\bottomrule
+C7 & LP vs RQAOA vs GW & \hl{reproduced} (trend) & LP $>$ RQAOA $>$ GW\\\bottomrule
 \end{tabular}\par\vspace{1mm}
 {\footnotesize $^*$ except two structured 100-vertex graphs (100reg, 100trf)}
 \par\vspace{6mm}

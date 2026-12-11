@@ -20,7 +20,7 @@ Here is the whole method on a real six-vertex instance. Step one, the weighted g
 
 ## 5 · What we reproduced, and how · Sunoy · 2:45–3:20 (35 s, ~90 words)
 
-We tested seven claims, C1 to C7, listed on the left. We wrote everything from scratch in Python, with Qiskit, Gurobi for the linear programs, and a hundred eighty-three unit tests. The big difference is the hardware: the paper used a twenty-seven-qubit IBM machine that is now retired. We used ibm_rensselaer, a hundred twenty qubits, so hardware numbers cannot match exactly, only trends. Skye will now show the results.
+We tested seven claims, C1 to C7, listed on the left. We wrote everything from scratch in Python, with Qiskit, HiGHS for the linear programs, Gurobi for exact solves, and a hundred ninety-five unit tests. The big difference is the hardware: the paper used a twenty-seven-qubit IBM machine that is now retired. We used ibm_rensselaer, a hundred twenty qubits, so hardware numbers cannot match exactly, only trends. Skye will now show the results.
 
 ## 6 · Parameter estimate on real hardware · Skye · 3:20–4:10 (50 s, ~125 words)
 
@@ -44,7 +44,7 @@ Thanks, Skye. Why does LP shrinking keep the quality while random shrinking lose
 
 ## 11 · Fig. 6, C7 · Jason · 7:25–8:00 (35 s, ~90 words)
 
-The last claim, C7, compares three ways to handle large random graphs: LP shrinking, recursive QAOA, and the classical Goemans–Williamson algorithm. The paper averages eighty graphs; our runs are still going, so this is the first graph, at density point zero five. LP shrinking stays at a hundred percent for every k, matching the paper's 99.7 percent or more. RQAOA only drops to 99 percent, above the paper's RQAOA. Both beat Goemans–Williamson at 95 percent. The other densities follow before the talk. *(Update once `make_assets.py` shows the final curves.)*
+The last claim, C7: LP shrinking against recursive QAOA and Goemans–Williamson on eighty random hundred-vertex graphs. LP shrinking stays at or above 99.7 percent, as in the paper. RQAOA falls as more vertices are merged, to about 97 percent: the paper's trend, slightly higher. Both beat Goemans–Williamson at about 95 percent. At the highest density the optimum is not proven, so we show ranges.
 
 ## 12 · Differences and lessons · Jason · 8:00–8:45 (45 s, ~115 words)
 
@@ -78,7 +78,7 @@ To conclude: we re-implemented the method from scratch and tested seven claims, 
 | Why is your LP slower than 60 s? | 80 s (t2g10) and 66 s (ising), up to 60,000 cutting planes; different machine and implementation. Small instances take under 0.01 s. | Jason |
 | How would we use this in our own research? | Look for a relaxation that is often tight, fix the confident variables, and spend the costly solver (quantum, exact MIP, simulation) only on what is left. We kept slide 13 general on purpose. | Jason |
 | What did the paper leave unclear? | 22 entries in our ambiguity log: unpublished instances, shot counts, number of random orderings, hardware set-up, whether the LP is re-solved. Backup slide 3. | Jason |
-| Fig. 6 is one graph only? | Yes, so far: graph 100rand0.05_00, solved exactly with HiGHS, C_max = 191 proven. At p = 0.1 and 0.15 RQAOA is solved for k ≥ 50, but C_max is not known yet, so we do not plot it. The paper averages 20 graphs per density. | Jason |
+| Fig. 6: how many graphs? | RQAOA and Goemans–Williamson on all 80 graphs (20 per density), every shrunk graph solved exactly with Gurobi and proven optimal. LP shrinking re-solves the LP after every merge, so far only a few graphs per density (the slide footnote gives the counts). C_max is proven for p ≤ 0.15; at p = 0.2 Gurobi did not finish in 600 s, so those ratios are certified ranges. | Jason |
 | Why random shrinking with 20 orderings? | The paper does not say how many; we use 20 and report mean ± std (std up to 0.17 on hardware). | Skye |
 
 Backup slides (after "Thank you for listening"): the depth-1 QAOA circuit we run (drawn by Qiskit from our code); simulators vs hardware at k = 0; paper ambiguities we had to resolve.

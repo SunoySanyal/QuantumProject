@@ -1,9 +1,9 @@
 {
   "name": "100rand0.05_03",
   "n": 100,
-  "cmax": null,
+  "cmax": 197.0,
   "cmin": 0.0,
-  "cmax_source": "cmin: empty cut (unit weights); cmax: not computed",
+  "cmax_source": "cmax: HiGHS MIP, proven optimal (12.9 s)",
   "metadata": {
     "set": "er100",
     "source": "generated (qshrink.generators)",

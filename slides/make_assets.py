@@ -61,7 +61,15 @@ def inst(name):
 
 
 def lp_b(name):
-    return np.load(RES / 'table2' / 'lp_cache' / f'{name}.npz')['b']
+    # lp_cache/ is gitignored: on a fresh clone, recompute (same call and file format as
+    # exp_table2.py's LPCache; the two 100-vertex instances take about a minute each).
+    path = RES / 'table2' / 'lp_cache' / f'{name}.npz'
+    if not path.exists():
+        from qshrink.relaxation import solve_cycle_relaxation
+        print(f'  LP cache missing for {name}: solving the cycle relaxation', flush=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(path, b=solve_cycle_relaxation(inst(name)).correlations())
+    return np.load(path)['b']
 
 
 def ratio(g, c):
@@ -393,10 +401,21 @@ fig, ax = plt.subplots(figsize=(8.4, 3.9))
 status = ''
 pts = {}  # (density, method) -> list of (k, lo, hi)
 if (F6 / 'fig6_curves.csv').exists():
+    ngr = {}
     for r in read_csv(F6 / 'fig6_curves.csv'):
         lo = float(r['mean_r'] or r['r_lower']); hi = float(r['mean_r'] or r['r_upper'])
         pts.setdefault((r['density'], r['method']), []).append((int(r['k']), lo, hi))
-    status = 'final curves (fig6_curves.csv)'
+        ngr[(r['density'], r['method'])] = int(r['graphs'])
+    lp_n = '/'.join(str(ngr.get((d, 'lp_resolve'), 0)) for d in DENS)
+    rq_n = '/'.join(str(ngr.get((d, 'rqaoa'), 0)) for d in DENS)
+    status = (f'means over graphs per density p = 0.05/0.1/0.15/0.2: LP shrinking {lp_n}, '
+              f'RQAOA and GW {rq_n}')
+    nums['FigSixLPGraphs'] = lp_n
+    nums['FigSixRQGraphs'] = rq_n
+    for d in DENS:  # r at k = 90 per method, for the slide text ('--' if not exact)
+        for m, tag in (('lp_resolve', 'LP'), ('rqaoa', 'RQ'), ('gw', 'GW')):
+            v = [lo for kk, lo, hi in pts.get((d, m), []) if kk == 90 and np.isclose(lo, hi)]
+            nums[f'FigSix{tag}{"ABCD"[DENS.index(d)]}'] = f'{v[0]:.3f}' if v else '--'
 else:
     def jl(path):
         return [json.loads(line) for line in path.open(encoding='utf-8')][1:] if path.exists() else []
@@ -439,9 +458,12 @@ for (d, m), v in sorted(pts.items()):
     meth = next(x for x in METH if x[0] == m)
     k, lo, hi = map(np.array, zip(*sorted(v)))
     exact = np.isclose(lo, hi)
-    n_range += int((~exact).sum())
-    k, lo = k[exact], lo[exact]
-    if not len(k):
+    if not exact.all():
+        # C_max unknown: r is only a certified range. Drawn as a band, never as a line.
+        n_range += int((~exact).sum())
+        kk = np.array([0, 90]) if m == 'gw' else k
+        ax.fill_between(kk, lo.mean() if m == 'gw' else lo, hi.mean() if m == 'gw' else hi,
+                        color=DCOL[d], alpha=.30, lw=0, hatch=None if m == 'gw' else '///')
         continue
     if m == 'gw':
         ax.plot([0, 90], [lo.mean()] * 2, ls=':', color=DCOL[d], lw=2)
@@ -455,7 +477,7 @@ ax.set_xlim(0, 92); ax.set_ylim(.90, 1.005); ax.set_xticks(range(0, 91, 10))
 ax.set_xlabel('shrunk vertices k (of 100)'); ax.set_ylabel('approximation ratio r')
 ax.legend(frameon=False, fontsize=9, ncol=4, loc='lower left')
 if n_range:
-    status += f'; {n_range} values with unknown C\\textsubscript{{max}} not drawn'
+    status += f'; shaded = C\\textsubscript{{max}} not proven, r only bracketed'
 nums['FigSixNote'] = status
 nums['FigSixStatus'] = 'final' if status.startswith('final') else 'preliminary'
 save(fig, 'fig6.pdf')

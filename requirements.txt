@@ -16,6 +16,7 @@ qiskit-ibm-runtime>=0.30
 
 # Plotting & notebooks
 matplotlib>=3.8
+pylatexenc>=2.10  # Qiskit circuit drawings (slides/make_assets.py)
 jupyter
 
 # Testing / tooling

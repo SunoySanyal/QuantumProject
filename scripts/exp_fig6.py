@@ -261,8 +261,10 @@ def phase_report(args) -> None:
                     "all_proven_optimal"])
         for key in sorted(curves):
             v = np.array([c[:3] for c in curves[key]], dtype=float)
-            w.writerow([*key, len(v), round(float(np.nanmean(v[:, 2])), 4)
-                        if not np.isnan(v[:, 2]).all() else "",
+            # mean_r only when every graph of the group has an exact C_max; otherwise the
+            # group is a bracket (r_lower..r_upper) and a partial mean would mislead.
+            w.writerow([*key, len(v), round(float(v[:, 2].mean()), 4)
+                        if not np.isnan(v[:, 2]).any() else "",
                         round(float(v[:, 0].mean()), 4), round(float(v[:, 1].mean()), 4),
                         all(c[3] for c in curves[key])])
     print(f"wrote {out_csv}")
