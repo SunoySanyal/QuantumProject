@@ -1,0 +1,408 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemerpi}[\the\year/\two@digits{\month}/\two@digits{\day} RPI Beamer Theme (v2 with footertitle options)]
+
+% ============================
+% === Footer Title Options ===
+% ============================
+
+% Boolean flags for different modes
+\newif\iffootertitlemode@is@shorttitle
+\newif\iffootertitlemode@is@onlysection
+\newif\iffootertitlemode@is@sectionandsubsection
+\newif\iffootertitlemode@is@onlysubsection
+
+% Helper command to set all mode flags to false
+\newcommand{\rpifootertitle@resetallmodes}{%
+	\footertitlemode@is@shorttitlefalse
+	\footertitlemode@is@onlysectionfalse
+	\footertitlemode@is@sectionandsubsectionfalse
+	\footertitlemode@is@onlysubsectionfalse
+}
+
+% Set default mode
+\rpifootertitle@resetallmodes
+\footertitlemode@is@shorttitletrue % Default is shorttitle
+
+% Declare the 'footertitlemode' option
+% This will set the appropriate boolean flag.
+\DeclareOptionBeamer{footertitlemode}{%
+	\rpifootertitle@resetallmodes % First, clear any existing mode
+	% Compare the provided value and set the corresponding flag
+	\ifstrequal{#1}{shorttitle}{\footertitlemode@is@shorttitletrue}{%
+		\ifstrequal{#1}{onlysection}{\footertitlemode@is@onlysectiontrue}{%
+			\ifstrequal{#1}{sectionandsubsection}{\footertitlemode@is@sectionandsubsectiontrue}{%
+				\ifstrequal{#1}{onlysubsection}{\footertitlemode@is@onlysubsectiontrue}{%
+					% If the value is unknown, default to shorttitle and issue a warning
+					\PackageWarning{beamerthemerpi}{Unknown 'footertitlemode' value: '#1'. Defaulting to 'shorttitle'.}%
+					\footertitlemode@is@shorttitletrue % Fallback to default
+				}}}}%
+}
+
+% Process options passed to \documentclass or \usetheme
+\ProcessOptionsBeamer
+
+% --- Frame-Specific Footer Title Override ---
+% Define \rpi@footertitle@overridetext to be truly empty,
+% making it \ifx-equivalent to \@empty (which is \def\@empty{})
+\def\rpi@footertitle@overridetext{}
+
+% User command to set the override. It persists until cleared.
+\newcommand{\footertitleoverride}[1]{%
+	\gdef\rpi@footertitle@overridetext{#1}%
+}
+
+% User command to manually clear the override.
+\newcommand{\clearfootertitleoverride}{%
+	\gdef\rpi@footertitle@overridetext{}% % Sets it back to a truly empty macro
+}
+
+% ==============================================
+% === End of Footer Title Options & Override ===
+% ==============================================
+
+\mode<presentation>
+
+% main references:
+% basics
+% https://tex.stackexchange.com/questions/146529/design-a-custom-beamer-theme-from-scratch
+% tikz stuff
+% https://tex.stackexchange.com/questions/395530/make-tikz-nodes-flush-with-slide-edges-in-beamer-title-slide
+
+% Requirement
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{changepage}
+\RequirePackage{listings}
+
+\RequirePackage[style=ieee,backend=biber,natbib=true,maxcitenames=2,mincitenames=1]{biblatex}
+
+% NOTE: uncomment if you want the navigations
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{blocks}[rounded][shadow=false]
+% \setbeamertemplate{blocks}[default]
+% turn off shadow -- overleaf has issues with shadows in tcolorbox
+
+% font
+
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+
+\newfontfamily\RPIGeist[
+  Path=./fonts/,
+  Extension=.otf,
+  UprightFont=*-Regular,
+  ItalicFont=*-RegularItalic,
+  BoldFont=*-Bold,
+  BoldItalicFont=*-BoldItalic,
+  Ligatures=TeX
+]{RPIGeist}
+
+\newfontfamily\RPIGeistMono[
+  Path=./fonts/,
+  Extension=.otf,
+  UprightFont=*-Regular,
+  ItalicFont=*-Italic,
+  BoldFont=*-Bold,
+  BoldItalicFont=*-BoldItalic,
+  Ligatures=TeX
+]{RPIGeistMono}
+
+\usefonttheme{professionalfonts}
+
+\setsansfont{RPIGeist}[
+	Path=./fonts/,
+	Extension=.otf,
+	UprightFont=*-Regular,
+	BoldFont=*-Bold,
+	ItalicFont=*-RegularItalic,
+	BoldItalicFont=*-BoldItalic
+]
+\setmonofont{RPIGeistMono}[
+	Path=./fonts/,
+	Extension=.otf,
+	UprightFont=*-Regular,
+	BoldFont=*-Bold,
+	ItalicFont=*-Italic,
+	BoldItalicFont=*-BoldItalic
+]
+
+%----------------------------------------------------------------------------------------
+% Custom fonts
+%----------------------------------------------------------------------------------------
+\setbeamerfont{title}{size=\LARGE,parent=structure}
+\setbeamerfont{subtitle}{size=\normalsize,parent=structure}
+\setbeamerfont{author}{size=\normalsize,parent=structure}
+\setbeamerfont{institute}{size=\scriptsize,parent=structure}
+\setbeamerfont{date}{size=\scriptsize,parent=structure}
+\setbeamerfont{frametitle}{size=\Large,parent=structure}
+\setbeamerfont{framesubtitle}{size=\normalsize,parent=structure}
+\setbeamerfont{framefooter}{size=\tiny,parent=structure}
+\setbeamerfont{framefootertitle}{size=\small,parent=structure}
+\setbeamerfont{heading}{family=\RPIGeistMono,series=\bfseries}
+\setbeamerfont{footnote}{size=\tiny}
+\setbeamerfont{subsection in toc}{size=\small}
+
+%----------------------------------------------------------------------------------------
+% RPI Colors
+%----------------------------------------------------------------------------------------
+\definecolor{RPIred}{RGB}{214,0,28} % RPI Red (primary)
+\definecolor{RPIdarkgray}{RGB}{84, 88, 90} % RPI Dark Gray (secondary)
+\definecolor{RPIlightgray}{RGB}{158, 162, 162} % RPI light Grey (ternary)
+
+\definecolor{RPIlightred}{RGB}{210, 98, 110} % RPI light red (quaternary)
+\definecolor{darkergray}{RGB}{66, 66, 66}
+
+% for blocks like definition
+\setbeamercolor{block title}{use=structure,fg=white,bg=structure.fg!75!black}
+\setbeamercolor{block body}{parent=normal text,use=block title,bg=block title.bg!10!bg}
+
+\setbeamercolor{structure}{fg=RPIred} % itemize, enumerate, etc
+\setbeamercolor{section in toc}{fg=RPIred} % TOC sections
+% \setbeamercolor{subsection in head/foot}{bg=RPIdarkgray,fg=white}
+\setbeamercolor{author}{fg=black}
+\setbeamercolor{title}{fg=black}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{framesubtitle}{fg=RPIdarkgray}
+\setbeamercolor{framefooter}{fg=black}
+\setbeamercolor{section in head/foot}{fg=red, bg=green}
+
+%----------------------------------------------------------------------------------------
+% Special Text
+%----------------------------------------------------------------------------------------
+
+% Heading
+\newcommand\heading[1]
+{%
+  {\usebeamerfont{heading}\usebeamercolor[fg]{heading}\MakeUppercase{#1}}
+}
+
+%----------------------------------------------------------------------------------------
+% Page margins
+%----------------------------------------------------------------------------------------
+\setbeamersize{
+	text margin left=0.02\paperwidth,
+	text margin right=0.02\paperwidth,
+}
+% this adds to the top margin
+% \addtolength{\headsep}{0.1\paperheight}
+
+%----------------------------------------------------------------------------------------
+% Title page
+%----------------------------------------------------------------------------------------
+\defbeamertemplate*{title page}{rpi}[1][]
+{
+	\begin{tikzpicture}[remember picture, overlay]
+
+		% the new pattern thing on the right side. need to rotate as well.
+		\node[anchor=north east]
+		at ($(current page.north east) + (0.008\paperwidth,0.014\paperheight)$)
+		{\includegraphics[height=\paperheight]{./logos/RPI_bar_from_ppt.pdf}};
+
+		% title text
+		\node[
+			text width=0.95\paperwidth,
+			align=flush left,
+		]
+		at ($(current page.south) + (0.05\paperwidth, 0.65\paperheight)$)
+		{
+			\usebeamercolor[fg]{title}\usebeamerfont{title}\inserttitle
+			\vfill
+			\ifx\insertsubtitle\@empty\else %
+				\usebeamercolor[fg]{title}\usebeamerfont{subtitle}\insertsubtitle %
+				\vfill %
+			\fi %
+		};
+
+		% following author text
+		\node[text width=0.95\paperwidth, align=left]
+		at ($(current page.south) + (0.05\paperwidth, 0.4\paperheight)$)
+		{
+			\usebeamercolor[fg]{author}\usebeamerfont{author}\insertauthor\par
+			\vspace{0.25em}
+			\usebeamercolor[fg]{institute}\usebeamerfont{institute}\insertinstitute%
+		};
+
+		% RPI Logo on the bottom right
+		\node[anchor=west]
+		at ($(current page.south west)+(0.01\paperwidth,0.060\paperheight)$)
+		{\includegraphics[height=0.08\paperheight]{./logos/RPI_Logo_Solid_Black.pdf}};
+
+		% Date on bottom left
+		\node[anchor=east]
+		at ($(current page.south west)+(0.50\paperwidth,0.035\paperheight)$)
+		{\usebeamercolor[fg]{framefooter}\usebeamerfont{framefootertitle}\insertdate{}};
+
+	\end{tikzpicture}
+}
+
+%----------------------------------------------------------------------------------------
+% Frame title
+%----------------------------------------------------------------------------------------
+
+\defbeamertemplate*{frametitle}{rpi}[1][]
+{
+	% NOTE: this is following the official powerpoint template. You can uncomment the other one to use a filled red box if you don't like this.
+	% If you do that, make sure the change the frametitle and framesubtitle font colors to white as well.
+	\begin{tikzpicture}[remember picture, overlay]
+		% NOTE: use this if you just want bottom border
+		\draw[draw=RPIred, thick]($(current page.north west)+(0,-0.15\paperheight)$)
+		-- ($(current page.north east)+(0,-0.15\paperheight)$);
+
+		% NOTE: use this if you want a red background
+		% \fill[color=RPIred] (current page.north west)rectangle($(current page.north east) + (0, -0.15\paperheight)$);
+		\ifx\insertframesubtitle\@empty
+			% if no subtitle, just title centered
+			\node[anchor=west] at ($(current page.north west)+(0.02\paperwidth,-0.08\paperheight)$)
+			{\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\insertframetitle};
+		\else
+			\node[anchor=west] at ($(current page.north west)+(0.02\paperwidth,-0.05\paperheight)$)
+			{\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\insertframetitle};
+			\node[anchor=west] at ($(current page.north west)+(0.02\paperwidth,-0.11\paperheight)$)
+			{\usebeamercolor[fg]{framesubtitle}\usebeamerfont{framesubtitle}\insertframesubtitle};
+		\fi
+	\end{tikzpicture}
+	\vspace{0.08\paperheight}
+	\setbeamertemplate{footline}{}
+}
+
+
+\setbeamertemplate{footline}{
+	\vspace{0.1\paperheight}
+	\begin{tikzpicture}[remember picture, overlay]
+
+		% RPI Logo on the left
+		\node[anchor=west]
+		at ($(current page.south west)+(0.010\paperwidth,0.035\paperheight)$)
+		{\includegraphics[height=0.03\paperheight]{./logos/RPI_Logo_Solid_Black.pdf}};
+
+		% Date on second left
+		\node[anchor=east]
+		at ($(current page.south west)+(0.40\paperwidth,0.035\paperheight)$)
+		{\usebeamercolor[fg]{framefooter}\usebeamerfont{framefooter}\insertdate{}};
+
+		% Page number on left
+		\node[anchor=east]
+		at ($(current page.south east)+(-0.01\paperwidth,0.035\paperheight)$)
+		{\usebeamercolor[fg]{framefooter}\usebeamerfont{framefooter}\insertframenumber{}/\inserttotalframenumber{}};
+
+	\end{tikzpicture}
+}
+
+
+%----------------------------------------------------------------------------------------
+% Items (Lists)
+%----------------------------------------------------------------------------------------
+\setbeamertemplate{itemize item}[square]
+\setbeamertemplate{itemize subitem}{--}
+\setbeamertemplate{itemize/enumerate subbody begin}{\footnotesize}
+\setbeamertemplate{enumerate items}[default]
+\setbeamertemplate{section in toc}[circle]
+\setbeamertemplate{subsection in toc}{\leavevmode\leftskip=1em$\bullet$\hskip1em\inserttocsubsection\par}
+
+%----------------------------------------------------------------------------------------
+% Textblocks
+%----------------------------------------------------------------------------------------
+\newtcolorbox[auto counter]{primaryblock}[2][]{
+	enhanced,
+	breakable,
+	% boxsep=1pt,
+	left=2pt,
+	right=2pt,
+	top=2pt,
+	bottom=2pt,
+	fonttitle=\bfseries,
+	colback=white,
+	colbacktitle=RPIred,
+	colframe=RPIred,
+	title=#2,
+	#1,
+}
+\newtcolorbox[auto counter]{secondaryblock}[2][]{
+	enhanced,
+	breakable,
+	% boxsep=1pt,
+	left=2pt,
+	right=2pt,
+	top=2pt,
+	bottom=2pt,
+	fonttitle=\bfseries,
+	colback=white,
+	colbacktitle=RPIdarkgray,
+	colframe=RPIdarkgray,
+	% title=Example~\thetcbcounter: #2,
+	title=#2,
+	#1,
+}
+% this one is intended to replace stuff like definition blocks.
+\newtcolorbox[auto counter]{specialblock}[2][]{
+	enhanced,
+	breakable,
+	% boxsep=1pt,
+	left=2pt,
+	right=2pt,
+	top=2pt,
+	bottom=2pt,
+	fonttitle=\bfseries,
+	colback=RPIlightred!10,
+	colbacktitle=RPIred,
+	colframe=RPIred,
+	title=#2,
+	#1,
+}
+
+%----------------------------------------------------------------------------------------
+% Trick for beamer two-column TOC
+% https://tex.stackexchange.com/questions/462341/beamer-table-of-contents-overly
+%----------------------------------------------------------------------------------------
+\newcommand{\advanceslidecounter}[1]{%
+	\advance\beamer@slideinframe by #1 %
+}%
+
+\newcommand{\slideinframe}{\the\beamer@slideinframe}
+\newcounter{tocseccounter}
+
+
+%----------------------------------------------------------------------------------------
+% Frame-wide citation footnotes
+%----------------------------------------------------------------------------------------
+
+% Omit access dates from the bibliography.
+\AtEveryBibitem{%
+	\clearfield{urldate}%
+	\clearfield{urlyear}%
+	\clearfield{urlmonth}%
+	\clearfield{urlday}%
+}
+
+% Print an unmarked full citation at the bottom of the current frame. Call this
+% in frame scope, after any columns or minipages, so the note spans the frame.
+\newbibmacro*{framefootcite}{%
+	\clearfield{urldate}%
+	\clearfield{urlyear}%
+	\clearfield{urlmonth}%
+	\clearfield{urlday}%
+	\clearfield{pages}%
+	\renewcommand{\@makefntext}[1]{\noindent\normalfont##1}%
+	\footnotetext{%
+		\tiny
+		\printtext[labelnumberwidth]{%
+			\printfield{labelprefix}%
+			\printfield{labelnumber}%
+		}%
+		\addspace
+		\usedriver
+			{\DeclareNameAlias{sortname}{default}}
+			{\thefield{entrytype}}%
+	}%
+}
+
+\DeclareCiteCommand{\bfcite}%
+{}
+{\usebibmacro{framefootcite}}
+{}
+{}
+
+\mode<all>

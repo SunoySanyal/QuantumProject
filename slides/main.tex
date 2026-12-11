@@ -1,0 +1,344 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+\usetheme{rpi}
+\usepackage{booktabs}
+\usepackage{ragged2e}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+\input{assets/numbers.tex}
+\title{\texorpdfstring{Integer programming meets QAOA\par\vspace{2.5mm}}{Integer programming meets QAOA}}
+\subtitle{\texorpdfstring{A reproduction on IBM hardware of F.~Wagner, J.~Nüßlein \& F.~Liers,\\\emph{Enhancing Quantum Algorithms for QUBO via Integer Programming},\\arXiv:2302.05493 (2024)\par\vspace{14mm}}{Reproduction of arXiv:2302.05493}}
+\author{Sunoy Sanyal, Skye Zhang \& Jason Dai}
+\institute{Rensselaer Polytechnic Institute\par\vspace{1.2em}\color{black}\large
+\textbf{\BigN{} vertices $\to$ \BigQubits{} qubits}: r = \BigR\,\% on IBM hardware\par\vspace{.35em}\normalsize
+r $\geq$ \RTop\,\% on all \NInst{} instances\quad$\cdot$\quad \NHwShots\,M hardware shots\quad$\cdot$\quad \NSimRuns{} simulated runs}
+\date{11 December 2026}
+\newcommand{\source}[1]{\par\vspace{2mm}{\fontsize{6}{7}\selectfont\color{RPIdarkgray}#1\par}}
+\newcommand{\hl}[1]{\textcolor{RPIred}{\textbf{#1}}}
+\begin{document}
+% 1 | 0:00--0:25 | Sunoy
+\begin{frame}[plain]\titlepage\end{frame}
+
+% 2 | 0:25--1:05 | Sunoy
+\begin{frame}{Motivation: QUBO needs more qubits than we can use well}
+\begin{columns}[c]
+\begin{column}{.36\textwidth}
+\begin{itemize}\setlength\itemsep{7pt}
+\item QUBO $\Leftrightarrow$ \hl{weighted MaxCut}
+\item Depth-1 QAOA: \hl{1 qubit per vertex}
+\item Largest graphs: \textbf{\BigN{} vertices}
+\end{itemize}
+\vspace{4mm}
+\hl{The paper's idea}\par
+Integer programming \textbf{shrinks} the graph first; QAOA solves what is left
+\end{column}
+\begin{column}{.62\textwidth}\centering
+\includegraphics[width=\linewidth]{assets/maxcut.pdf}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 3 | 1:05--1:55 | Sunoy
+\begin{frame}{Depth-1 QAOA with no parameter search}
+\begin{columns}[c]
+\begin{column}{.52\textwidth}\centering
+\includegraphics[width=\linewidth]{assets/qaoa.pdf}
+\end{column}
+\begin{column}{.45\textwidth}
+\hl{Closed-form angles (Lemma 5.1, Cor.~5.2)}\par\smallskip
+$\bar\gamma = \frac{1}{\bar a}\arctan\frac{1}{\sqrt{\bar d-1}},\qquad \bar\beta = \frac{\pi}{8}$\par
+\small $\bar a$: mean $|w|$,\ $\bar d$: mean degree\par\medskip\normalsize
+\hl{Quality: approximation ratio}\par\smallskip
+$r = \dfrac{\langle C\rangle - C_{\min}}{C_{\max}-C_{\min}}$\par\medskip
+\hl{Checked (C1, C2)}\par
+\small analytic $\langle C\rangle$ = statevector: max error $6.2\cdot10^{-15}$ on 60 random graphs\par
+predicted angles $\geq$ best point of a 401$\times$201 grid on 4 regular graphs
+\end{column}
+\end{columns}
+\source{One circuit per instance instead of \GridPoints{} for the grid search. Checks: notebooks/02\_qaoa\_validation.ipynb. Backup: the circuit.}
+\end{frame}
+
+% 4 | 1:55--2:45 | Sunoy
+\begin{frame}{The method: LP $\to$ correlations $\to$ shrink $\to$ QAOA $\to$ unshrink}
+\vspace*{-1mm}\centering\includegraphics[width=\linewidth]{assets/pipeline.pdf}
+\par\vspace{3mm}
+\begin{columns}[t]
+\begin{column}{.31\textwidth}\centering\hl{Cycle LP relaxation}\par\small upper bound + pair correlations\\$b_{uv} = 1 - 2x_{uv}$\end{column}
+\begin{column}{.31\textwidth}\centering\hl{Shrink $k$ vertices}\par\small merge the most correlated pairs:\\$n$ vertices $\to$ $n-k$ qubits\end{column}
+\begin{column}{.31\textwidth}\centering\hl{Unshrink}\par\small every QAOA sample becomes\\a cut of the full graph\end{column}
+\end{columns}
+\end{frame}
+
+% 5 | 2:45--3:20 | Sunoy
+\begin{frame}{What we reproduced, and how}
+\begin{columns}[t]
+\begin{column}{.42\textwidth}
+\hl{Seven claims of the paper}\par\smallskip
+\small
+\begin{itemize}\setlength\itemsep{2pt}
+\item[C1] closed-form depth-1 $\langle C\rangle$ is exact
+\item[C2] optimal angles on triangle-free regular graphs
+\item[C3] estimate close to grid search
+\item[C4] LP shrinking + exact solver stays optimal
+\item[C5] shrinking raises r on hardware
+\item[C6] 100-vertex instances: r $\geq$ 96\,\%
+\item[C7] LP shrinking vs RQAOA vs Goemans--Williamson
+\end{itemize}
+\end{column}
+\begin{column}{.55\textwidth}
+\hl{Our setup vs the paper's}\par\medskip
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lll}\toprule
+ & Ours & Paper\\\midrule
+QPU & \texttt{ibm\_rensselaer} & \texttt{ibmq\_ehningen}\\
+Qubits & \DeviceQubits{} & 27 (retired)\\
+Code & from scratch, Qiskit 2.x & original\\
+LP / IP & Gurobi (HiGHS fallback) & Gurobi\\
+Noise model & FakeSherbrooke & ---\\\bottomrule
+\end{tabular}\small
+\par\medskip
+183 unit tests in CI\par
+QPU retired $\Rightarrow$ hardware numbers \hl{cannot match exactly}
+\end{column}
+\end{columns}
+\source{Shots: 1,024 per parameter point (Table 1), 10,000 per run (Table 2, Fig.~5). All hardware runs on 10 Dec 2026.}
+\end{frame}
+
+% 6 | 3:20--4:10 | Skye
+\begin{frame}{Parameter estimate on real hardware (Table 1)}
+\begin{columns}[c]
+\begin{column}{.64\textwidth}
+\includegraphics[width=\linewidth]{assets/table1.pdf}
+\end{column}
+\begin{column}{.33\textwidth}
+\small
+\hl{C3 reproduced on hardware}\par
+max deviation \textbf{\TOneHwMax} on \texttt{ibm\_rensselaer}, below the 13\,\% bound\par\medskip
+\hl{Beats the paper's worst case}\par
+ours 0.10 vs paper 0.13; lower on a, d, f, higher on b, c, e\par\medskip
+\hl{Ideal matches the paper}\par
+within 0.01 on all six graphs
+\end{column}
+\end{columns}
+\source{Deviation of the closed-form estimate from the best point of the paper's grid; graphs a--f transcribed from the paper's Fig.~3, so the comparison is like for like. 1,024 shots per point.}
+\end{frame}
+
+% 7 | 4:10--4:50 | Skye
+\begin{frame}{Parameter estimate at 100 vertices}
+\vspace{6mm}
+\begin{columns}[t]
+\begin{column}{.31\textwidth}\centering
+{\huge\hl{$\leq$ 0.012}}\par\medskip
+\hl{Random graphs: match the paper}\par\small
+4 densities $\times$ 20 graphs, $|$mean deviation$|$:\\ $-$0.0031 / $-$0.0026 / $-$0.0105 / 0.0118, within the 2\,\% target\par
+(paper: 0.0 / 0.0 / 0.007 / 0.01)
+\end{column}
+\begin{column}{.31\textwidth}\centering
+{\huge\hl{$<$ 0}}\par\medskip
+\hl{Better than grid search}\par\small
+negative = estimate lands between grid points and beats the best one
+\end{column}
+\begin{column}{.31\textwidth}\centering
+{\LARGE\textbf{0.031 / 0.063}}\par\medskip
+\hl{Structured graphs: miss}\par\small
+100reg and 100trf, above the 2\,\% target\par
+(paper: 0.007 / 0.02)\par
+our graphs differ: the paper's seeds are not published
+\end{column}
+\end{columns}
+\vspace{8mm}
+\centering\small Also on hardware: the 9 shrunk 2$\times$3 grids all deviate $\leq$ 0.087.
+\source{Ideal (analytic) evaluation for the 100-vertex graphs, as in the paper. Mean deviations per density p = 0.05, 0.1, 0.15, 0.2.}
+\end{frame}
+
+% 8 | 4:50--5:50 | Skye
+\begin{frame}{Shrinking on real hardware (Fig.~5)}
+\vspace*{-2mm}\centering\includegraphics[width=.97\linewidth]{assets/fig5_hw.pdf}
+\par\vspace{1mm}
+\begin{columns}[t]
+\begin{column}{.31\textwidth}\centering\small\hl{LP shrinking climbs}\par 0.48--0.69 $\to$ 0.99--1.00\par (two small dips $\leq$ 0.02)\end{column}
+\begin{column}{.31\textwidth}\centering\small\hl{Random shrinking does not}\par flat, or peaks at k = 1 and falls\par (K6 normal: 0.74 $\to$ 0.50)\end{column}
+\begin{column}{.31\textwidth}\centering\small\hl{C5 reproduced (qualitatively)}\par QAOA beats coin flipping\\already at k = 0 and 1\end{column}
+\end{columns}
+\source{10,000 shots per run; random shrinking: 20 orderings. Paper points come from its own random weights (not published), so compare trends, not values.}
+\end{frame}
+
+% 9 | 5:50--6:40 | Skye
+\begin{frame}{Every instance on \texttt{ibm\_rensselaer} vs the paper (Table 2)}
+\begin{columns}[c]
+\begin{column}{.62\textwidth}
+\includegraphics[width=\linewidth]{assets/table2.pdf}
+\end{column}
+\begin{column}{.35\textwidth}
+\small
+\hl{C6 reproduced on hardware}\par
+\BigN{} vertices $\to$ \BigQubits{} qubits: r = 98\,\% (t2g10) and 96\,\% (ising)\par\medskip
+\hl{Same instances as the paper}\par
+t2g10 \textbf{beats} it (98 vs 96), ising is \textbf{below} it (96 vs 98)\par\medskip
+\hl{r $\geq$ \RTop\,\% on all 9 at k = n$-$2}\par
+\BeatCells{} of \AllCells{} values higher than the paper, \TieCells{} equal\par\medskip
+\hl{Slower LP than the paper}\par
+\LPTime\,s at 100 vertices (paper: under 60\,s)
+\end{column}
+\end{columns}
+\end{frame}
+
+% 10 | 6:40--7:25 | Jason
+\begin{frame}{Why LP shrinking works}
+\vspace*{-3mm}\centering\includegraphics[width=.92\linewidth]{assets/why.pdf}
+\par\vspace{1mm}
+\begin{columns}[t]
+\begin{column}{.31\textwidth}\centering\small\hl{The LP is exact here}\par $b_{uv} = \pm1$ on all \LPTight{} instances:\\LP bound = $C_{\max}$\end{column}
+\begin{column}{.31\textwidth}\centering\small\hl{C4 reproduced}\par LP merges never contradict the optimum: exact solver stays at 100\,\% for every k\end{column}
+\begin{column}{.31\textwidth}\centering\small\hl{Random merges lose it}\par exact solver falls as k grows\\(3$\times$3: 1.00 $\to$ 0.61)\end{column}
+\end{columns}
+\end{frame}
+
+% 11 | 7:25--8:00 | Jason
+\begin{frame}{LP shrinking vs RQAOA vs Goemans--Williamson (Fig.~6, C7)}
+\begin{columns}[c]
+\begin{column}{.60\textwidth}
+\includegraphics[width=\linewidth]{assets/fig6.pdf}
+\end{column}
+\begin{column}{.37\textwidth}
+\small
+\hl{The test}\par
+80 random graphs, 100 vertices, 4 densities: shrink k vertices, solve the rest exactly\par\medskip
+\hl{First graph (p = 0.05)}\par
+LP shrinking r = \textbf{1.00} at every k: \textbf{matches} the paper ($>$ 99.7\,\%)\par
+RQAOA 1.00 $\to$ 0.99: \textbf{above} the paper ($<$ 96.5\,\%)\par
+both beat Goemans--Williamson (0.95)\par\medskip
+\textbf{[TBD: other densities and all 80 graphs]}
+\end{column}
+\end{columns}
+\source{One graph only, so not yet an average as in the paper. Exact solves with HiGHS; C$_{\max}$ = 191 proven. p = 0.1, 0.15: RQAOA solved for k $\geq$ 50, but C$_{\max}$ unknown, so not drawn. LP re-solved after every merge: 1.8\,h for one graph.}
+\end{frame}
+
+% 12 | 8:00--8:45 | Jason
+\begin{frame}{Where we differ from the paper, and what we learned}
+\begin{columns}[t]
+\begin{column}{.48\textwidth}
+\hl{Differences}
+\begin{itemize}\setlength\itemsep{4pt}\small
+\item 100reg / 100trf: estimate 0.031 / 0.063, above the 2\,\% target (paper 0.007 / 0.02)
+\item Hardware below the paper in \the\numexpr\AllCells-\BeatCells-\TieCells\relax{} of \AllCells{} Table 2 values (e.g. 2$\times$3 at k = n/2: 88 vs 98)
+\item ising at k = n$-$6: 96 vs 98
+\item LP solve \LPTime\,s, above the paper's 60\,s target
+\end{itemize}
+\end{column}
+\begin{column}{.48\textwidth}
+\hl{Lessons}
+\begin{itemize}\setlength\itemsep{4pt}\small
+\item 22 paper ambiguities resolved and logged (instances, shots, orderings, hardware set-up)
+\item Random instances not published $\Rightarrow$ compare trends, not values
+\item Closed-form angles: no QPU loop; all 9 LP-shrunk instances ran in \textbf{one} batched job
+\item Newer QPU: r at k = 0 higher than the paper's on 4 of 6 small instances
+\end{itemize}
+\end{column}
+\end{columns}
+\source{Ambiguity log: docs/THEORY\_NOTES.md, Section 10.}
+\end{frame}
+
+% 13 | 8:45--9:25 | Jason
+\begin{frame}{Main takeaways: the technique beyond MaxCut}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  box/.style={draw=RPIred,line width=1pt,rounded corners=3pt,minimum width=3.05cm,minimum height=1.25cm,align=center,font=\small},
+  arr/.style={-latex,line width=1.2pt,RPIdarkgray}]
+\node[box] (a) at (0,0) {\textbf{Relax}\\cheap classical bound};
+\node[box] (b) at (3.75,0) {\textbf{Fix what is certain}\\strong correlations};
+\node[box] (c) at (7.5,0) {\textbf{Solve the small core}\\scarce, costly solver};
+\node[box] (d) at (11.25,0) {\textbf{Map back}\\to the full problem};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+\node[font=\scriptsize,text=RPIdarkgray] at (7.5,-.95) {here: depth-1 QAOA on $\leq$ \MaxQubits{} qubits};
+\end{tikzpicture}
+\par\vspace{7mm}
+\begin{columns}[t]
+\begin{column}{.31\textwidth}\centering
+\hl{The real idea}\par\small
+Use classical optimisation to decide \emph{where} the expensive solver is needed, and give it only that part
+\end{column}
+\begin{column}{.31\textwidth}\centering
+\hl{Where it can transfer}\par\small
+any hard yes/no decision problem with a good relaxation: partitioning, scheduling, selection, design
+\end{column}
+\begin{column}{.31\textwidth}\centering
+\hl{For our own research}\par\small
+check how tight the relaxation is; prefer closed-form settings to search; log every assumption
+\end{column}
+\end{columns}
+\end{frame}
+
+% 14 | 9:25--10:00 | Jason
+\begin{frame}{Conclusion}
+\centering\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{llll}\toprule
+Claim & & Result & \\\midrule
+C1 & closed-form $\langle C\rangle$ exact & \hl{reproduced} & error $6\cdot10^{-15}$\\
+C2 & optimal angles, regular graphs & \hl{reproduced} & 4 of 4 graphs\\
+C3 & estimate close to grid search & \hl{reproduced}$^*$ & hardware 0.10 $\leq$ 0.13\\
+C4 & LP shrinking + exact solver optimal & \hl{reproduced} & 100\,\% for every k\\
+C5 & shrinking raises r on hardware & \hl{reproduced} (qualitatively) & 0.99--1.00 at k = n$-$2\\
+C6 & 100 vertices: r $\geq$ 96\,\% & \hl{reproduced} & 96 / 98\,\% on 6 qubits\\
+C7 & LP vs RQAOA vs GW & \textbf{[TBD]} & first graph agrees\\\bottomrule
+\end{tabular}\par\vspace{1mm}
+{\footnotesize $^*$ except two structured 100-vertex graphs (100reg, 100trf)}
+\par\vspace{6mm}
+{\LARGE Thank you for listening}\par\vspace{2mm}
+{\large Questions?}
+\end{frame}
+
+\appendix
+\setbeamertemplate{footline}{\hfill\usebeamerfont{framefooter}Q\&A backup\hspace{4mm}\vspace{3mm}}
+
+\begin{frame}[noframenumbering]{Backup: the depth-1 QAOA circuit we run}
+\setbeamertemplate{footline}{\hfill\usebeamerfont{framefooter}Q\&A backup\hspace{4mm}\vspace{3mm}}
+\vspace*{-2mm}\centering\includegraphics[width=\linewidth]{assets/qaoa_circuit.pdf}
+\par\vspace{2mm}
+\begin{columns}[t]
+\begin{column}{.31\textwidth}\small
+\hl{Exactly as in our code}\par
+graph c, 4 vertices, 6 edges: H on all qubits, one RZZ($-w\,\gamma$) per edge, RX($2\beta$), measure; $\bar\gamma = \GammaC$, $\bar\beta = \pi/8$, so RX($\pi/4$)
+\end{column}
+\begin{column}{.25\textwidth}\centering\small
+\hl{One RZZ gate}\par\smallskip
+\includegraphics[width=.8\linewidth]{assets/rzz_decomp.pdf}\par
+CNOT $\cdot$ RZ($\theta$) $\cdot$ CNOT
+\end{column}
+\begin{column}{.38\textwidth}\small
+\hl{On an IBM device}\par
+transpiled for FakeSherbrooke (opt.\ level 3): depth \CircDepth, \CircTwoQ{} two-qubit ECR gates, \CircRz{} RZ, \CircSx{} single-qubit $\sqrt{X}$/X; swaps needed because $K_4$ does not fit the heavy-hex layout
+\end{column}
+\end{columns}
+\source{Drawn by Qiskit from qshrink.qaoa\_circuit.qaoa\_circuit(). Hardware check on ibm\_rensselaer (2$\times$3 grid shrunk to 4 vertices): depth 57, 13 two-qubit gates.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Backup: simulators vs hardware at k = 0}
+\setbeamertemplate{footline}{\hfill\usebeamerfont{framefooter}Q\&A backup\hspace{4mm}\vspace{3mm}}
+\begin{columns}[c]
+\begin{column}{.66\textwidth}
+\includegraphics[width=\linewidth]{assets/backends.pdf}
+\end{column}
+\begin{column}{.31\textwidth}
+\small
+\hl{Ideal $>$ noisy $>$ hardware}\par
+r at k = 0: 66--82 / 60--76 / 48--69\,\%\par\medskip
+\hl{All three reach 99--100\,\%}\par at k = n$-$2\par\medskip
+\hl{Hardware beats coin flipping}\par on every small instance at k = 0 and 1\par\medskip
+\hl{Analytic vs sampled ideal}\par within 1 point, except t2g10 at k = n$-$6 (98 vs 96)
+\end{column}
+\end{columns}
+\source{Paper points: its own random weights, so compare levels, not instances.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Backup: paper ambiguities we had to resolve}
+\setbeamertemplate{footline}{\hfill\usebeamerfont{framefooter}Q\&A backup\hspace{4mm}\vspace{3mm}}
+\small
+\begin{itemize}\setlength\itemsep{5pt}
+\item \hl{Random instances, weights and seeds not published} (small grids, K6, K10, 100reg, 100trf, ER graphs): regenerated from fixed seeds, compared statistically
+\item \hl{Shots: 1,024 vs 10,000}: 1,024 for Table 1, 10,000 for shrinking on simulators and hardware
+\item \hl{Number of random orderings not stated}: 20, mean $\pm$ std
+\item \hl{Hardware set-up not described}: best-qubit layout, optimisation level 3, no error mitigation
+\item \hl{Is the LP re-solved after each merge?} No for Table 2 / Fig.~5; yes for Fig.~6
+\item \hl{Text vs table}: text says 1\,\% max deviation at 100 vertices, Table 1 shows 0.02 for 100trf; we compare against the table
+\end{itemize}
+\source{All 22 entries: docs/THEORY\_NOTES.md, Section 10 (A1--A22).}
+\end{frame}
+\end{document}

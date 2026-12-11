@@ -1,9 +1,9 @@
 {
   "name": "100rand0.15_00",
   "n": 100,
-  "cmax": 508.0,
+  "cmax": null,
   "cmin": 0.0,
-  "cmax_source": "cmax: Gurobi, proven optimal (216.6 s)",
+  "cmax_source": "cmin: empty cut (unit weights); cmax: not computed",
   "metadata": {
     "set": "er100",
     "source": "generated (qshrink.generators)",

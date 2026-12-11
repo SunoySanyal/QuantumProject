@@ -272,3 +272,5 @@ reports/**/*.toc
 .DS_Store
 Thumbs.db
 desktop.ini
+
+slides/templateSlides

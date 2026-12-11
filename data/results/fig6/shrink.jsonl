@@ -1,0 +1,8 @@
+{"metadata": {"experiment": "fig6_shrink", "timestamp": "2026-12-10T21:50:55+00:00", "git_hash": "16f7857b684cca805145d3da442a4744d5021686-dirty", "qshrink_version": "0.0.1", "python": "3.12.10", "seed": null, "backend": null, "shots": null}}
+{"instance": "100rand0.05_00", "method": "lp_resolve", "k": -1, "seconds": 6626.856779399997, "snapshot_file": "100rand0.05_00__lp_resolve.json", "ks": [10, 20, 30, 40, 50, 60, 70, 80, 90]}
+{"instance": "100rand0.05_00", "method": "rqaoa", "k": -1, "seconds": 0.7876808000146411, "snapshot_file": "100rand0.05_00__rqaoa.json", "ks": [10, 20, 30, 40, 50, 60, 70, 80, 90]}
+{"instance": "100rand0.05_00", "method": "gw", "k": -1, "sdp_bound": 201.83077677650076, "mean_cut": 181.787, "best_cut": 190.0, "hyperplanes": 1000, "seconds": 1.1278082000208087}
+{"instance": "100rand0.1_00", "method": "rqaoa", "k": -1, "seconds": 0.8008761999954004, "snapshot_file": "100rand0.1_00__rqaoa.json", "ks": [10, 20, 30, 40, 50, 60, 70, 80, 90]}
+{"instance": "100rand0.1_00", "method": "gw", "k": -1, "sdp_bound": 380.26511870410286, "mean_cut": 345.959, "best_cut": 360.0, "hyperplanes": 1000, "seconds": 0.4573151000076905}
+{"instance": "100rand0.15_00", "method": "rqaoa", "k": -1, "seconds": 1.0325480000174139, "snapshot_file": "100rand0.15_00__rqaoa.json", "ks": [10, 20, 30, 40, 50, 60, 70, 80, 90]}
+{"instance": "100rand0.15_00", "method": "gw", "k": -1, "sdp_bound": 527.4545348545981, "mean_cut": 484.35, "best_cut": 508.0, "hyperplanes": 1000, "seconds": 0.435736099985661}
