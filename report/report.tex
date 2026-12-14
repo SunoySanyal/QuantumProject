@@ -1,0 +1,223 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.7in,top=0.6in,bottom=0.7in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlength{\parskip}{3pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{8pt plus 2pt}{3pt}
+\titleformat*{\section}{\large\bfseries}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Shrinking MaxCut with Integer Programming before QAOA:\\[2pt]
+a Computational Study on IBM Quantum Hardware}\\[6pt]
+Sunoy Sanyal, Skye Zhang, Jason Dai\\
+{\small Homework 3, Classic and Quantum Computational Methods for Large-Scale Optimization\\
+Rensselaer Polytechnic Institute, 11 December 2026}\\[4pt]
+{\small Paper studied: F.~Wagner, J.~Nüßlein, F.~Liers, \emph{Enhancing Quantum Algorithms for Quadratic Unconstrained Binary Optimization via Integer Programming}, arXiv:2302.05493v3 (2024)~\cite{wagner2024}.}
+\end{center}
+
+\section{Motivation}
+
+Quadratic unconstrained binary optimization (QUBO) is a common target of near-term quantum optimization, because many problems in operations research, such as partitioning, scheduling and portfolio selection, can be written as QUBOs, and every QUBO is equivalent to a weighted MaxCut problem. The standard quantum heuristic for it, the Quantum Approximate Optimization Algorithm (QAOA)~\cite{farhi2014}, uses one qubit per graph vertex. Today's devices have more than a hundred qubits, but circuits on many qubits accumulate so much noise that the answer is little better than a random guess: a 100-vertex instance is out of reach in practice, while instances that do run well are small enough to solve classically.
+
+Wagner et al.~\cite{wagner2024} propose to close this gap with classical integer programming: let a linear programming (LP) relaxation decide which parts of the problem are already settled, and give the quantum computer only the part that remains. All ideas in this report are theirs. Our contribution is an independent re-implementation and an experiment that tests whether their main claim still holds on a different, newer quantum processor.
+
+\section{Problem statement}
+
+Given a graph $G=(V,E)$ with edge weights $w_{uv}$, MaxCut asks for a partition of $V$ into two sets that maximizes the total weight of the edges between them. A QAOA sample is a bit string, and thus a cut, of value $C$. As in the paper we measure quality by the approximation ratio
+\begin{equation}
+  r = \frac{\langle C\rangle - C_{\min}}{C_{\max} - C_{\min}},
+\end{equation}
+where $\langle C\rangle$ is the mean cut value over all measured samples, so $r=0$ is the worst cut and $r=1$ the optimum. The inputs are the weighted graph and a qubit budget; the output is a set of cuts of the full graph.
+
+The paper's central empirical claim, which is the question of our experiment, is: \emph{shrinking a graph with LP correlations before running depth-1 QAOA raises the approximation ratio on real hardware, so that even 100-vertex instances reach $r \geq 96\,\%$ on six qubits, while shrinking by random merges does not help.}
+
+\section{Methodology}
+
+Figure~\ref{fig:pipeline} shows the method on a six-vertex instance. First, a classical LP, the cycle relaxation of MaxCut~\cite{barahona1986} with triangle (odd-cycle) inequalities, is solved. Besides an upper bound on $C_{\max}$, its solution $x_{uv}\in[0,1]$ gives a correlation $b_{uv}=1-2x_{uv}$ for every vertex pair: $b_{uv}=-1$ means $u$ and $v$ should lie on opposite sides, $b_{uv}=+1$ on the same side. Second, the $k$ most strongly correlated pairs are merged one by one, which fixes their relative position and leaves a graph with $n-k$ vertices, and hence $n-k$ qubits. Third, depth-1 QAOA runs on the shrunk graph. Finally, every measured bit string is mapped back (``unshrunk'') to a cut of the original graph, on which $r$ is evaluated. Appendix~\ref{app:example} follows one instance through all four steps, from the LP solution to the cuts measured on hardware.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=.9\linewidth]{figures/pipeline.pdf}
+  \caption{LP shrinking on a six-vertex instance (K6 with normal weights). Only step~4 is quantum; the LP, the merges and the unshrinking are classical. Merging three pairs reduces six qubits to three. Appendix~\ref{app:example} works through this example with numbers.}
+  \label{fig:pipeline}
+\end{figure}
+
+The quantum step needs no parameter search. The paper derives a closed-form expression for the depth-1 QAOA expectation value and from it the angle estimate
+\begin{equation}
+  \bar\gamma = \frac{1}{\bar a}\arctan\frac{1}{\sqrt{\bar d-1}}, \qquad \bar\beta = \frac{\pi}{8},
+\end{equation}
+where $\bar a$ is the mean absolute edge weight and $\bar d$ the mean degree. Each instance therefore costs one circuit, not the 256 circuits of a $16\times16$ grid search. The circuit is a Hadamard layer, one $R_{ZZ}$ gate per edge and an $R_X(2\bar\beta)$ mixer layer.
+
+\textbf{What we implemented.} We wrote the whole pipeline from scratch in Python (no code of the authors was available or reused): the cycle relaxation with separation of violated triangle inequalities, the shrinking and unshrinking, the analytic QAOA formula, the circuits, and two baselines from the paper. The baselines are \emph{random shrinking}, which puts $k$ random vertex pairs on the same side (20 random orderings, mean and standard deviation), and \emph{coin flipping}, which assigns the shrunk vertices at random instead of running QAOA, to show how much of $r$ comes from the shrinking alone. The software was Qiskit~2.6~\cite{qiskit2024} with Qiskit~Aer~0.18, HiGHS~1.16 for the LPs and Gurobi~14 for exact reference solutions; 195 unit tests check the code. The analytic expectation value matches a statevector simulation to within $6.2\cdot10^{-15}$ on 60 random graphs.
+
+\textbf{Instances and runs.} We used the paper's small instances (a $2\times3$ grid, $K_6$ with $\pm1$ and with normal weights, and a $3\times3$ grid; $n=6$ to $9$) and the two 100-vertex instances of the Biq Mac library~\cite{biqmac} that the paper also uses: \texttt{t2g10\_5555}, a toroidal grid with Gaussian weights, and \texttt{ising2.5-100\_5555}, a one-dimensional Ising chain. The paper did not publish the random weights of its small instances, so we regenerated them with fixed seeds; only the Biq Mac instances are identical to the paper's. Each configuration ran with 10{,}000 shots in three settings: a noiseless simulator, a noisy simulator (Aer with the \texttt{FakeSherbrooke} noise model), and the 120-qubit IBM processor \texttt{ibm\_rensselaer} (transpiler optimization level~3, no error mitigation). The paper's processor, the 27-qubit \texttt{ibmq\_ehningen}, is retired, so hardware values can be compared with the paper only in trend.
+
+\section{Results}
+
+\textbf{Shrinking on hardware.} Figure~\ref{fig:fig5} is the main result. Without shrinking ($k=0$), QAOA on \texttt{ibm\_rensselaer} reaches $r=0.48$ to $0.69$, already above coin flipping. As LP shrinking removes vertices, $r$ climbs on all four graphs to $0.99$ or $1.00$ at $k=n-2$, with only two small dips of at most $0.02$. Random shrinking does not show this rise: it stays flat or peaks after one merge and then falls, for example from $0.74$ to $0.50$ on $K_6$ with normal weights. The paper's hardware points (open circles) follow the same trend.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=.95\linewidth]{figures/fig5_hw.pdf}
+  \caption{Approximation ratio $r$ against the number of shrunk vertices $k$ on \texttt{ibm\_rensselaer} (10{,}000 shots per point). Red: LP shrinking. Gray band: random shrinking, mean $\pm$ std over 20 orderings. Dashed: coin flipping after LP shrinking. Circles: the paper's hardware values, obtained with its own random weights.}
+  \label{fig:fig5}
+\end{figure}
+
+The reason is visible in the LP solutions: on all nine small instances the relaxation is exact, every $b_{uv}$ equals $\pm1$, and the LP bound equals $C_{\max}$. Each LP merge is therefore consistent with an optimal cut, and an exact solver on the LP-shrunk graph stays at $r=1$ for every $k$, whereas on the $3\times3$ grid it falls to $r=0.61$ after seven random merges. Shrinking thus makes the problem both smaller, which suits the noisy device, and no worse.
+
+\textbf{The 100-vertex instances.} Table~\ref{tab:big} shows the two Biq Mac instances, shrunk to six, four and two qubits. On six qubits the hardware reaches $r=98\,\%$ on \texttt{t2g10} (paper: 96\,\%) and $96\,\%$ on the Ising chain (paper: 98\,\%), so the paper's claim of $r\geq96\,\%$ is reproduced. Across all 46 hardware values of our Table~2 reproduction, 31 are above the paper's, 4 equal and 11 below, and every instance reaches $r\geq99\,\%$ at $k=n-2$. The closed-form angles also held up: on the paper's six test graphs their deviation from the best grid point on \texttt{ibm\_rensselaer} was at most $0.10$, below the paper's hardware bound of $0.13$.
+
+\begin{figure}[t]
+  \begin{minipage}[c]{.47\linewidth}\centering\small
+  \captionof{table}{Approximation ratio $r$ (\%) on the 100-vertex Biq Mac instances after shrinking to 6, 4 and 2 qubits. Paper values in parentheses.}
+  \label{tab:big}\vspace{2pt}
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lccc}
+    \toprule
+    & 6 qubits & 4 qubits & 2 qubits \\
+    \midrule
+    \multicolumn{4}{l}{\texttt{t2g10\_5555}}\\
+    \quad\texttt{ibm\_rensselaer} & 98 (96) & 99 (98) & 100 (99) \\
+    \quad noiseless sim.          & 96 & 98 & 100 \\
+    \quad coin flipping           & 96 & 98 & 100 \\
+    \midrule
+    \multicolumn{4}{l}{\texttt{ising2.5-100\_5555}}\\
+    \quad\texttt{ibm\_rensselaer} & 96 (98) & 99 (99) & 100 (99) \\
+    \quad noiseless sim.          & 98 & 99 & 100 \\
+    \quad coin flipping           & 96 & 97 & 99 \\
+    \bottomrule
+  \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{.5\linewidth}\centering
+  \includegraphics[width=\linewidth]{figures/fig6.pdf}
+  \captionof{figure}{LP shrinking (LP re-solved after each merge), RQAOA and Goemans--Williamson on $G(100,p)$, noiseless simulation. At $p=0.2$, $C_{\max}$ is unproven, so each method is a certified range. LP curves average only 1--2 graphs per density.}
+  \label{fig:fig6}
+  \end{minipage}
+\end{figure}
+
+\textbf{Comparison with other methods.} Finally we repeated, in noiseless simulation, the paper's comparison of LP shrinking (now re-solving the LP after every merge, warm-started with the previous tight cuts) with recursive QAOA (RQAOA)~\cite{bravyi2020} and the Goemans--Williamson algorithm~\cite{gw1995} on 80 random graphs with $n=100$ (Fig.~\ref{fig:fig6}). After merging $k=90$ vertices, LP shrinking reaches $r=1.000/0.997/0.984$ at edge densities $p=0.05/0.1/0.15$, ahead of RQAOA ($0.971/0.965/0.966$) and Goemans--Williamson ($0.951/0.954/0.958$). At $p=0.2$ Goemans--Williamson overtakes LP shrinking for $k\geq60$, as in the paper.
+
+
+
+\section{Connection and limitations}
+
+The experiment reproduces, on a different and newer device, the behaviour the paper reports: LP shrinking turns a problem that is too large and too noisy for depth-1 QAOA into one that the hardware solves almost perfectly, and random shrinking does not. It also shows why: the LP already contains most of the solution. This is the main limitation of what we can conclude. Table~\ref{tab:big} shows that at 100 vertices coin flipping on the shrunk graph is almost as good as QAOA, so most of the $96$--$98\,\%$ comes from the classical LP, not from the quantum step. On the small instances QAOA beats coin flipping clearly (on $K_6$: $r=0.926$ versus $0.759$, Appendix~\ref{app:example}), but those graphs are tiny and easy to solve classically. Neither the paper nor our experiment demonstrates a quantum advantage; the paper's contribution is an empirical improvement in solution quality on noisy hardware and a proved closed-form angle estimate, and our runs illustrate only the basic operation of the method.
+
+Several simplifications apply. Apart from the two Biq Mac instances, our instances share the paper's recipe but not its random weights, so values may differ even where trends agree. Our LP takes 66--80\,s at 100 vertices, above the paper's 60\,s. The closed-form angles missed the paper's 2\,\% target on two structured 100-vertex graphs (deviations $0.031$ and $0.063$). The Fig.~\ref{fig:fig6} averages for LP shrinking rest on very few graphs and are preliminary. We resolved 22 ambiguities in the paper's description, such as shot counts and the number of random orderings, and logged each one in the repository. No code was reused from other sources.
+
+\paragraph{Code.} All code, instances, raw results and the scripts that produce every figure and number are in the project repository, \url{https://github.com/SunoySanyal/QuantumProject} (package \texttt{src/qshrink}, scripts \texttt{scripts/exp\_*.py}, validation notebooks in \texttt{notebooks/}); \texttt{README.md} explains installation and how to rerun each experiment.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}
+\bibitem{wagner2024} F.~Wagner, J.~Nüßlein, F.~Liers. Enhancing quantum algorithms for quadratic unconstrained binary optimization via integer programming. arXiv:2302.05493v3, 2024.
+\bibitem{farhi2014} E.~Farhi, J.~Goldstone, S.~Gutmann. A quantum approximate optimization algorithm. arXiv:1411.4028, 2014.
+\bibitem{barahona1986} F.~Barahona, A.~R.~Mahjoub. On the cut polytope. \emph{Mathematical Programming} 36:157--173, 1986.
+\bibitem{bravyi2020} S.~Bravyi, A.~Kliesch, R.~Koenig, E.~Tang. Obstacles to variational quantum optimization from symmetry protection. \emph{Physical Review Letters} 125:260505, 2020.
+\bibitem{gw1995} M.~X.~Goemans, D.~P.~Williamson. Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming. \emph{Journal of the ACM} 42(6):1115--1145, 1995.
+\bibitem{biqmac} A.~Wiegele. Biq Mac Library: a collection of Max-Cut and quadratic 0-1 programming instances of medium size. Technical report, Alpen-Adria-Universität Klagenfurt, 2007.
+\bibitem{qiskit2024} A.~Javadi-Abhari et al. Quantum computing with Qiskit. arXiv:2405.08810, 2024.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Worked example: shrinking, QAOA and unshrinking on \texorpdfstring{$K_6$}{K6}}
+\label{app:example}
+
+This appendix follows the instance of Fig.~\ref{fig:pipeline} through the method with the actual numbers of our runs. The instance is the complete graph $K_6$ with normally distributed edge weights (our \texttt{k6n}, seed 105). Brute force over all $2^6$ assignments gives $C_{\max}=6.923$ and $C_{\min}=-2.062$. The script \texttt{report/worked\_example.py} in the repository reproduces every number below.
+
+\textbf{Step 1: LP relaxation.} The edge weights $w_{uv}$ are given by the matrix $W$ below. The cycle relaxation is exact on this instance: its bound equals $C_{\max}$, and every correlation is $b_{uv}=\pm1$:
+\[
+  W=\left(\begin{smallmatrix}
+    0 & -0.06 & +1.25 & +1.99 & -0.05 & -0.24 \\
+    -0.06 & 0 & +1.06 & +0.06 & +0.81 & +1.60 \\
+    +1.25 & +1.06 & 0 & +0.56 & +1.09 & -2.33 \\
+    +1.99 & +0.06 & +0.56 & 0 & +1.05 & -0.16 \\
+    -0.05 & +0.81 & +1.09 & +1.05 & 0 & -0.94 \\
+    -0.24 & +1.60 & -2.33 & -0.16 & -0.94 & 0
+  \end{smallmatrix}\right),\qquad
+  b=\left(\begin{smallmatrix}
+     0 & +1 & -1 & -1 & +1 & -1\\
+    +1 &  0 & -1 & -1 & +1 & -1\\
+    -1 & -1 &  0 & +1 & -1 & +1\\
+    -1 & -1 & +1 &  0 & -1 & +1\\
+    +1 & +1 & -1 & -1 &  0 & -1\\
+    -1 & -1 & +1 & +1 & -1 &  0
+  \end{smallmatrix}\right).
+\]
+So the LP already points to the cut $\{0,1,4\}$ versus $\{2,3,5\}$. The quantum step does not know this; it receives only the shrunk graph.
+
+\textbf{Step 2: shrinking with $k=3$.} All pairs have $|b_{uv}|=1$, so ties are broken in lexicographic order. The three merges, dotted in Fig.~\ref{fig:example-shrink}(a), are $0\text{--}1$ (same side, $b=+1$), $0\text{--}2$ (opposite sides, $b=-1$) and $0\text{--}3$ (opposite sides). Vertices $0,1,2,3$ become one super-vertex $A$ in which $2$ and $3$ carry a flipped side: in any cut, $x_1=x_0$ and $x_2=x_3=1-x_0$. Vertices $4$ and $5$ stay as they are. The shrunk graph therefore has three vertices $A,4,5$, three edges and a constant offset:
+\[
+  w_{A4} = w_{04}+w_{14}-w_{24}-w_{34} = -1.378,\qquad
+  w_{A5} = w_{05}+w_{15}-w_{25}-w_{35} = 3.851,\qquad
+  w_{45} = -0.935.
+\]
+An edge into a flipped vertex changes sign, and edges inside $A$ between opposite sides are always cut; together these give a constant offset of $4.007$. Hence every cut of the shrunk graph satisfies $C_{\text{original}} = C_{\text{shrunk}} + 4.007$. The problem now needs three qubits instead of six.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/example_shrink.pdf}
+  \caption{The worked example. (a) The original $K_6$ and the three LP merges. (b) The shrunk graph that QAOA receives, with the super-vertex $A$, its edge weights and the constant offset. (c) The most likely QAOA sample, $(x_A,x_4,x_5)=(1,1,0)$, unshrunk to the original graph: the optimal cut $\{0,1,4\}$ versus $\{2,3,5\}$. Red vertices: one side; red edges: cut.}
+  \label{fig:example-shrink}
+\end{figure}
+
+\textbf{Step 3: depth-1 QAOA.} For the shrunk graph the mean absolute weight is $\bar a=2.055$ and the mean degree is $\bar d=2$, so the closed-form angles are $\bar\gamma = \frac{1}{\bar a}\arctan 1 = 0.382$ and $\bar\beta=\pi/8$. The circuit has three qubits, three $R_{ZZ}$ gates and three $R_X(\pi/4)$ gates. Table~\ref{tab:example} and Fig.~\ref{fig:example-qaoa}(a) give the exact output probabilities of this circuit, computed with a statevector simulation.
+
+\textbf{Step 4: unshrinking.} Each measured bit string $(x_A,x_4,x_5)$ becomes the assignment $(x_A,\,x_A,\,1-x_A,\,1-x_A,\,x_4,\,x_5)$ of the original graph, which is a cut of the original graph. Table~\ref{tab:example} shows the result for all eight outcomes. The optimum is reached by the two complementary strings $(1,1,0)$ and $(0,0,1)$; both describe the same cut $\{0,1,4\}$ versus $\{2,3,5\}$, shown in Fig.~\ref{fig:example-shrink}(c), as the LP predicted.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Depth-1 QAOA on the shrunk $K_6$: exact probability of each measured bit string, its unshrunk assignment on the six original vertices and the resulting cut value of the original graph.}
+  \label{tab:example}
+  \begin{tabular}{cccc}
+    \toprule
+    measured $(x_A,x_4,x_5)$ & probability & unshrunk $(x_0,\dots,x_5)$ & original cut value \\
+    \midrule
+    $(1,1,0)$, $(0,0,1)$ & $0.247$ each & $(1,1,0,0,1,0)$, $(0,0,1,1,0,1)$ & $6.923 = C_{\max}$ \\
+    $(1,0,0)$, $(0,1,1)$ & $0.205$ each & $(1,1,0,0,0,0)$, $(0,0,1,1,1,1)$ & $6.480$ \\
+    $(0,0,0)$, $(1,1,1)$ & $0.025$ each & $(0,0,1,1,0,0)$, $(1,1,0,0,1,1)$ & $4.007$ \\
+    $(0,1,0)$, $(1,0,1)$ & $0.023$ each & $(0,0,1,1,1,0)$, $(1,1,0,0,0,1)$ & $1.694$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/example_qaoa.pdf}
+  \caption{(a) Exact output distribution of depth-1 QAOA on the shrunk graph. Each bar is labelled with the cut value $C$ of the original graph after unshrinking; the two optimal strings (red) together carry probability $0.494$. (b) Approximation ratio on the same instance for every $k$, from the hardware runs of Fig.~\ref{fig:fig5}; the circle marks this example ($k=3$).}
+  \label{fig:example-qaoa}
+\end{figure}
+
+\textbf{Outcome.} The expected cut value is $\langle C\rangle = 6.354$, so $r = (6.354+2.062)/(6.923+2.062) = 0.937$, and an optimal cut is measured with probability $0.494$, against $2/64=0.031$ for a uniform guess on six vertices. Table~\ref{tab:example-r} and Fig.~\ref{fig:example-qaoa}(b) compare this run with the alternatives. On \texttt{ibm\_rensselaer} (10{,}000 shots) the shrunk circuit reached $r=0.926$, close to the noiseless value, whereas the unshrunk six-qubit circuit reached only $0.64$. Coin flipping after shrinking gives $0.759$, so here QAOA adds clearly to what the LP provides, while random merges ($0.586$ on hardware) can force vertices onto the wrong side.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Approximation ratio $r$ on $K_6$ (normal weights) for the method and its alternatives. Random shrinking: mean over 20 orderings.}
+  \label{tab:example-r}
+  \begin{tabular}{lcc}
+    \toprule
+    Method & noiseless & \texttt{ibm\_rensselaer} \\
+    \midrule
+    QAOA, no shrinking (6 qubits)            & 0.82  & 0.64  \\
+    LP shrinking $k=3$ + QAOA (3 qubits)     & 0.937 & 0.926 \\
+    LP shrinking $k=3$ + coin flipping       & 0.759 & --    \\
+    LP shrinking $k=3$ + exact solver        & 1.000 & --    \\
+    random shrinking $k=3$ + QAOA            & 0.601 & 0.586 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}

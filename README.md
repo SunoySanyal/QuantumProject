@@ -37,7 +37,10 @@ QuantumProject/
 │   ├── instances/    # Generated / curated benchmark instances (committed, small)
 │   └── results/      # Raw experiment outputs (JSON/CSV committed; large binaries ignored)
 ├── figures/          # Final figures for reports (figures/scratch/ is ignored)
-├── reports/          # Progress reports, final report, presentation
+├── reports/          # Instance statistics and theory-check output
+├── report/           # Final report (LaTeX) for the computational experiment
+├── slides/           # Final presentation (Beamer) and speaker notes
+├── video/            # Explainer video and its build scripts
 ├── docs/             # Work plan and technical notes
 └── paper/            # Local copy of the paper (PDF is git-ignored, see paper/README.md)
 ```
@@ -64,7 +67,7 @@ pytest
 Extra requirements:
 
 - **Gurobi**: the paper solves its LPs and IPs with Gurobi. A free academic licence is available
-  at gurobi.com. The open-source solver HiGHS (`highspy`) is planned as a fallback.
+  at gurobi.com. The open-source solver HiGHS (`highspy`) solves the LPs and serves as a fallback for exact solves.
 - **IBM Quantum**: hardware runs need an IBM Quantum account. Store the token locally with
   `QiskitRuntimeService.save_account(...)`. **Never commit tokens**; `.gitignore` excludes the
   usual credential files. `python scripts/check_ibm_access.py` lists the backends you can use.
@@ -73,15 +76,15 @@ Extra requirements:
 
 | Work package | Status |
 |---|---|
-| WP0 Setup & infrastructure | done except Gurobi licence renewal and IBM account (manual) |
-| WP1 Theory & paper study | done ([docs/THEORY_NOTES.md](docs/THEORY_NOTES.md)) |
-| WP2 Instances & data | done; exact max cut still unknown for `100reg` and G(100, p ≥ 0.1) ([data/instances/README.md](data/instances/README.md)) |
+| WP0 Setup & infrastructure | done: Gurobi licence and IBM Quantum access (`ibm_rensselaer`) set up, 195 unit tests in CI |
+| WP1 Theory & paper study | done ([docs/THEORY_NOTES.md](docs/THEORY_NOTES.md), incl. 22 resolved paper ambiguities) |
+| WP2 Instances & data | done ([data/instances/README.md](data/instances/README.md)); exact max cut proven for G(100, p ≤ 0.15), not for `100reg` and G(100, 0.2), which are reported as certified ranges |
 | WP3 Classical core (LP, shrinking, exact, GW) | done ([notebooks/01_classical_validation.ipynb](notebooks/01_classical_validation.ipynb)) |
 | WP4 Quantum core (analytic QAOA, circuits, hardware) | done, incl. a hardware check on `ibm_rensselaer` ([notebooks/02_qaoa_validation.ipynb](notebooks/02_qaoa_validation.ipynb)) |
-| WP5 Reproduce Table 1 / Fig. 4 | scripts ready, not run ([docs/RUNBOOK_WP5-7.md](docs/RUNBOOK_WP5-7.md)) |
-| WP6 Reproduce Table 2 / Fig. 5 | scripts ready, not run ([docs/RUNBOOK_WP5-7.md](docs/RUNBOOK_WP5-7.md)) |
-| WP7 Reproduce Fig. 6 | scripts ready, not run; needs Gurobi ([docs/RUNBOOK_WP5-7.md](docs/RUNBOOK_WP5-7.md)) |
-| WP8 Analysis & final report | not started |
+| WP5 Reproduce Table 1 / Fig. 4 | done: ideal, noisy and `ibm_rensselaer` runs ([data/results/table1](data/results/table1)) |
+| WP6 Reproduce Table 2 / Fig. 5 | done: ideal, noisy and `ibm_rensselaer` runs ([data/results/table2](data/results/table2)) |
+| WP7 Reproduce Fig. 6 | done: warm-started LP re-solving ([docs/FIG6_WARM_START.md](docs/FIG6_WARM_START.md), [data/results/fig6](data/results/fig6)) |
+| WP8 Analysis & final report | done: slides ([slides/main.pdf](slides/main.pdf)), explainer video ([video/](video/)) and report ([report/report.pdf](report/report.pdf)) |
 
 ## Citation
 
